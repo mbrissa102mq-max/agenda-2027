@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="marfil">
+<!-- Configuración PWA -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#8B7355">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Agenda 2027">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda 2027 · Life OS Edition</title>
+  <style>
+    /* ============================================================
+       SISTEMA DE DISEÑO EDITORIAL MINIMALISTA & 4 TEMAS EN VIVO
+       100% autónomo (sin CDNs, librerías ni fuentes externas)
+       ============================================================ */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --radius-xs: 8px;
+      --ease: 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* 1. Marfil & Arena (cálido editorial) */
+    [data-theme="marfil"] {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-2: #F3EEE6;
+      --border: #E6DDD0;
+      --text: #2C2520;
+      --text-muted: #7C7065;
+      --primary: #A66E51;
+      --primary-hover: #8E5B40;
+      --primary-soft: #F3E8E0;
+      --accent: #C79A7C;
+      --success: #4F7A61;
+      --success-soft: #E9F2EC;
+      --danger: #B0544B;
+      --danger-soft: #F9EAE8;
+      --warn: #B8863B;
+      --warn-soft: #FBF3E4;
+      --shadow: 0 2px 16px rgba(44, 37, 32, 0.04);
+      --heading-font: var(--font-serif);
+    }
+
+    /* 2. Rosa Polvo & Salvia (botánico suave) */
+    [data-theme="salvia"] {
+      --bg: #F9F7F7;
+      --surface: #FFFFFF;
+      --surface-2: #F2EEEE;
+      --border: #E6DEDE;
+      --text: #312B2D;
+      --text-muted: #7C7074;
+      --primary: #B0727D;
+      --primary-hover: #965D67;
+      --primary-soft: #F5E9EC;
+      --accent: #7A9182;
+      --success: #5E7D6A;
+      --success-soft: #E9F1EC;
+      --danger: #B55B61;
+      --danger-soft: #F9EBEC;
+      --warn: #A8845B;
+      --warn-soft: #F8F1E8;
+      --shadow: 0 2px 16px rgba(49, 43, 45, 0.04);
+      --heading-font: var(--font-serif);
+    }
+
+    /* 3. Pizarra & Azul Noche (ejecutivo limpio) */
+    [data-theme="pizarra"] {
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-2: #ECEFF4;
+      --border: #DCE2EA;
+      --text: #1B2430;
+      --text-muted: #64748B;
+      --primary: #2E4A6B;
+      --primary-hover: #213752;
+      --primary-soft: #E7EEF5;
+      --accent: #5C7C9F;
+      --success: #2F7D63;
+      --success-soft: #E6F3EE;
+      --danger: #B44C4C;
+      --danger-soft: #F9EBEB;
+      --warn: #A9792B;
+      --warn-soft: #FBF2E1;
+      --shadow: 0 2px 16px rgba(27, 36, 48, 0.04);
+      --heading-font: var(--font-sans);
+    }
+
+    /* 4. Grafito Oscuro (dark mode minimal) */
+    [data-theme="grafito"] {
+      --bg: #131416;
+      --surface: #1B1D21;
+      --surface-2: #23262B;
+      --border: #2E3239;
+      --text: #F0ECE6;
+      --text-muted: #9A958C;
+      --primary: #CBB292;
+      --primary-hover: #DCC6AA;
+      --primary-soft: rgba(203, 178, 146, 0.14);
+      --accent: #A08B70;
+      --success: #7DA88B;
+      --success-soft: rgba(125, 168, 139, 0.15);
+      --danger: #D17A74;
+      --danger-soft: rgba(209, 122, 116, 0.15);
+      --warn: #D9B06C;
+      --warn-soft: rgba(217, 176, 108, 0.15);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --heading-font: var(--font-serif);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--ease), color var(--ease);
+    }
+
+    h1, h2, h3, .editorial {
+      font-family: var(--heading-font);
+      letter-spacing: -0.015em;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popCheck {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+    .pop-anim { animation: popCheck 0.28s ease; }
+
+    /* ============================================================
+       ONBOARDING WIZARD
+       ============================================================ */
+    .onboarding-overlay {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; overflow-y: auto;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .onboarding-overlay.hidden {
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+    .onboarding-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      max-width: 600px; width: 100%;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin: auto;
+    }
+    .ob-art-wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; gap: 14px;
+    }
+    .ob-tag {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--primary);
+      display: inline-block; margin-bottom: 6px;
+    }
+    .onboarding-card h1 { font-size: 27px; font-weight: 600; line-height: 1.2; }
+    .onboarding-sub { color: var(--text-muted); font-size: 13.5px; margin: 6px 0 18px; }
+
+    .form-group { margin-bottom: 15px; }
+    .form-label {
+      display: block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+
+    .profile-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .focus-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .profile-option {
+      border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: var(--radius-sm); padding: 10px 8px;
+      text-align: center; cursor: pointer; transition: all var(--ease);
+    }
+    .profile-option:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .profile-option.selected {
+      border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
+    }
+    .profile-option strong { display: block; font-size: 12.5px; }
+    .profile-option small { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .theme-swatch {
+      border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; text-align: left; transition: all var(--ease);
+    }
+    .theme-swatch:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .theme-swatch.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .swatch-dots { display: flex; flex-shrink: 0; }
+    .swatch-dots span {
+      width: 17px; height: 17px; border-radius: 50%;
+      border: 1.5px solid #fff; margin-left: -5px;
+    }
+    .swatch-dots span:first-child { margin-left: 0; }
+    .swatch-info strong { display: block; font-size: 12.5px; color: var(--text); }
+    .swatch-info small { display: block; font-size: 10.5px; color: var(--text-muted); }
+
+    /* ============================================================
+       LAYOUT PRINCIPAL
+       ============================================================ */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 248px; background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex; flex-direction: column;
+      position: fixed; inset: 0 auto 0 0; z-index: 40;
+      transition: background-color var(--ease), border-color var(--ease);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      padding: 0 6px 16px; border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-serif); font-weight: 700; font-size: 15px; flex-shrink: 0;
+    }
+    .brand-text h2 { font-size: 15px; font-weight: 700; line-height: 1.1; }
+    .brand-text span {
+      font-size: 10px; color: var(--text-muted);
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 8.5px 12px;
+      border: 1px solid transparent; border-radius: var(--radius-xs);
+      background: transparent; color: var(--text-muted);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; text-align: left; transition: all var(--ease);
+    }
+    .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); transform: translateX(2px); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px; margin-top: 8px;
+      font-size: 11px; color: var(--text-muted); text-align: center;
+    }
+
+    .main-area { flex: 1; margin-left: 248px; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: 11px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; position: sticky; top: 0; z-index: 30;
+    }
+    .save-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600;
+      color: var(--success); background: var(--success-soft);
+      padding: 5px 12px; border-radius: 999px;
+      transition: transform 0.2s ease;
+    }
+    .save-status.pulse { transform: scale(1.06); }
+
+    .content {
+      padding: 24px 28px 80px;
+      max-width: 1220px; width: 100%; margin: 0 auto;
+    }
+
+    .view-section { display: none; animation: fadeUp 0.28s ease; }
+    .view-section.active { display: block; }
+
+    .section-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 20px;
+    }
+    .section-header h2 { font-size: 27px; font-weight: 600; line-height: 1.15; }
+    .section-header p { color: var(--text-muted); font-size: 13.5px; margin-top: 4px; }
+
+    /* Barra inferior móvil */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      z-index: 50; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      justify-content: space-around; gap: 2px;
+    }
+    .mobile-nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: transparent; border: none; color: var(--text-muted);
+      font-size: 9px; font-weight: 600; padding: 5px 2px;
+      border-radius: 8px; cursor: pointer;
+    }
+    .mobile-nav-btn .m-ico { font-size: 16px; }
+    .mobile-nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+    /* ============================================================
+       COMPONENTES
+       ============================================================ */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform var(--ease), border-color var(--ease), background-color var(--ease);
+    }
+    .card-hover:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8.5px 14px; border-radius: var(--radius-xs);
+      font-size: 13px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer;
+      transition: all var(--ease); white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger-ghost { background: transparent; color: var(--text-muted); padding: 4px 8px; }
+    .btn-danger-ghost:hover { color: var(--danger); background: var(--danger-soft); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-lg { padding: 12px 20px; font-size: 14px; }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 8.5px 11px;
+      border-radius: var(--radius-xs); border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-size: 13.5px; transition: border-color var(--ease), box-shadow var(--ease);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    textarea { resize: vertical; min-height: 88px; line-height: 1.5; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .badge.success { background: var(--success-soft); color: var(--success); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+    .kpi-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); font-weight: 700;
+    }
+    .kpi-val {
+      font-size: 26px; font-weight: 600; font-family: var(--heading-font);
+      margin: 5px 0 9px; letter-spacing: -0.02em;
+    }
+
+    .progress-track {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: var(--surface-2); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 999px;
+      background: var(--primary); transition: width 0.45s ease;
+    }
+    .progress-fill.success { background: var(--success); }
+    .progress-fill.warn { background: var(--warn); }
+
+    /* Sub-tabs & Meses */
+    .sub-tabs, .month-tabs {
+      display: flex; gap: 6px; overflow-x: auto;
+      padding-bottom: 6px; margin-bottom: 16px;
+    }
+    .tab-pill {
+      padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all var(--ease);
+    }
+    .tab-pill:hover { border-color: var(--primary); color: var(--text); }
+    .tab-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Mood & Water */
+    .mood-bar { display: flex; gap: 7px; flex-wrap: wrap; }
+    .mood-btn {
+      border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: 999px; padding: 5px 10px; font-size: 16px;
+      cursor: pointer; transition: all var(--ease);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mood-btn span { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .mood-btn.active { border-color: var(--primary); background: var(--primary-soft); transform: scale(1.05); }
+    .mood-btn.active span { color: var(--primary); }
+
+    .water-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .water-drop {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface-2);
+      font-size: 16px; cursor: pointer; opacity: 0.38;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--ease);
+    }
+    .water-drop.filled { opacity: 1; background: var(--primary-soft); border-color: var(--primary); transform: scale(1.06); }
+
+    /* Hero card */
+    .hero-card {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px 26px;
+      margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+
+    /* Calendario */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .cal-weekday {
+      text-align: center; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; color: var(--text-muted); padding-bottom: 6px;
+    }
+    .cal-day {
+      aspect-ratio: 1 / 0.88; border: 1px solid var(--border);
+      border-radius: var(--radius-xs); background: var(--surface);
+      padding: 6px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: all var(--ease);
+    }
+    .cal-day:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .cal-day.selected { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-num { font-size: 13px; font-weight: 600; }
+    .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; }
+    .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th {
+      background: var(--surface-2); font-size: 10.5px; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .habit-table th, .habit-table td { padding: 6px 5px; text-align: center; font-size: 11.5px; }
+    .habit-table th:first-child, .habit-table td:first-child {
+      text-align: left; padding-left: 10px; min-width: 175px;
+      position: sticky; left: 0; background: var(--surface);
+      border-right: 1px solid var(--border); z-index: 2;
+    }
+    .habit-table th:first-child { background: var(--surface-2); }
+    .habit-dot {
+      width: 21px; height: 21px; border-radius: 50%;
+      border: 1.5px solid var(--border); background: transparent;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 10px; transition: all 0.15s ease;
+    }
+    .habit-dot.checked { background: var(--primary); border-color: var(--primary); }
+
+    /* Listas */
+    .list-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: var(--radius-xs); background: var(--surface);
+      margin-bottom: 8px; transition: all var(--ease);
+    }
+    .list-row.done .list-text { text-decoration: line-through; color: var(--text-muted); }
+    .list-text { flex: 1; font-size: 13.5px; }
+
+    /* Timers (Gym & Pomodoro) */
+    .timer-display {
+      font-family: var(--heading-font);
+      font-size: 44px; font-weight: 700;
+      letter-spacing: 0.04em; color: var(--primary);
+      text-align: center; margin: 8px 0 12px;
+    }
+
+    /* Galerias (Gym Fotos & Vision Board) */
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px;
+    }
+    .photo-card {
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface); overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: var(--shadow); transition: transform var(--ease);
+    }
+    .photo-card:hover { transform: translateY(-2px); }
+    .photo-card img { width: 100%; height: 210px; object-fit: cover; display: block; }
+    .photo-meta { padding: 10px 12px; font-size: 12.5px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+
+    .diet-preview-img, .journal-img {
+      max-width: 100%; max-height: 260px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); margin-top: 10px; display: block; object-fit: cover;
+    }
+
+    .journal-entry {
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); padding: 18px 20px;
+      margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+
+    /* Range slider */
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+      border-radius: 999px; background: var(--surface-2); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px;
+      border-radius: 50%; background: var(--primary); cursor: pointer;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 18, 22, 0.45);
+      display: none; align-items: center; justify-content: center;
+      z-index: 150; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); max-width: 440px; width: 100%;
+      padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--text); color: var(--bg);
+      padding: 11px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s ease; z-index: 250;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .sub-panel { display: none; animation: fadeUp 0.25s ease; }
+    .sub-panel.active { display: block; }
+
+    /* Responsivo */
+    @media (max-width: 1060px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 840px) {
+      .sidebar { display: none; }
+      .main-area { margin-left: 0; }
+      .mobile-nav { display: flex; }
+      .content { padding: 16px 14px 96px; }
+      .topbar { padding: 10px 14px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .onboarding-card { padding: 22px 18px; }
+      .theme-grid, .focus-grid { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+      .toast { bottom: 76px; right: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     1. ONBOARDING WIZARD
+     ============================================================ -->
+<div class="onboarding-overlay" id="onboardingOverlay">
+  <div class="onboarding-card">
+    <div class="ob-art-wrap">
+      <div>
+        <span class="ob-tag">✨ Agenda 2027 · Life OS Edition</span>
+        <h1>Diseña tu mejor año</h1>
+      </div>
+      <svg width="64" height="64" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary); flex-shrink:0;">
+        <circle cx="40" cy="40" r="30" stroke-dasharray="3 4" opacity="0.45"/>
+        <circle cx="40" cy="40" r="10"/>
+        <path d="M40 15 V23 M40 57 V65 M15 40 H23 M57 40 H65" opacity="0.6"/>
+      </svg>
+    </div>
+    <p class="onboarding-sub">Productividad, Gym, Área Académica y Visual Journal en un solo lugar. Todo se guarda localmente en tu navegador.</p>
+
+    <div class="grid-2" style="gap:12px; margin-bottom:14px;">
+      <div>
+        <label class="form-label" for="obName">Tu nombre</label>
+        <input type="text" id="obName" placeholder="Ej: Brissa, Carlos..." />
+      </div>
+      <div>
+        <label class="form-label" for="obKeyword">Palabra clave 2027</label>
+        <input type="text" id="obKeyword" placeholder="Ej: Disciplina, Calma..." />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Perfil / Tratamiento</label>
+      <div class="profile-cards">
+        <button type="button" class="profile-option" data-gender="mujer" onclick="selectObGender('mujer')">
+          <strong>Mujer</strong><small>Bienvenida</small>
+        </button>
+        <button type="button" class="profile-option" data-gender="varon" onclick="selectObGender('varon')">
+          <strong>Varón</strong><small>Bienvenido</small>
+        </button>
+        <button type="button" class="profile-option" data-gender="neutro" onclick="selectObGender('neutro')">
+          <strong>Neutro</strong><small>Bienvenido/a</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Enfoque Fitness (Gym)</label>
+      <div class="focus-grid">
+        <button type="button" class="profile-option" data-focus="Hipertrofia" onclick="selectObFocus('Hipertrofia')">
+          <strong>💪 Hipertrofia</strong><small>Ganar músculo</small>
+        </button>
+        <button type="button" class="profile-option" data-focus="Definición" onclick="selectObFocus('Definición')">
+          <strong>🔥 Definición</strong><small>Perder grasa</small>
+        </button>
+        <button type="button" class="profile-option" data-focus="Fuerza" onclick="selectObFocus('Fuerza')">
+          <strong>🏋️ Fuerza</strong><small>Levantar más pesado</small>
+        </button>
+        <button type="button" class="profile-option" data-focus="Mantenimiento" onclick="selectObFocus('Mantenimiento')">
+          <strong>🌿 Mantenimiento</strong><small>Bienestar general</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tema de decoración (vista previa en vivo)</label>
+      <div class="theme-grid">
+        <button type="button" class="theme-swatch" data-theme="marfil" onclick="previewObTheme('marfil')">
+          <div class="swatch-dots"><span style="background:#FAF7F2"></span><span style="background:#E6DDD0"></span><span style="background:#A66E51"></span></div>
+          <div class="swatch-info"><strong>Marfil &amp; Arena</strong><small>Cálido editorial</small></div>
+        </button>
+        <button type="button" class="theme-swatch" data-theme="salvia" onclick="previewObTheme('salvia')">
+          <div class="swatch-dots"><span style="background:#F9F7F7"></span><span style="background:#7A9182"></span><span style="background:#B0727D"></span></div>
+          <div class="swatch-info"><strong>Rosa Polvo &amp; Salvia</strong><small>Botánico suave</small></div>
+        </button>
+        <button type="button" class="theme-swatch" data-theme="pizarra" onclick="previewObTheme('pizarra')">
+          <div class="swatch-dots"><span style="background:#F4F6F9"></span><span style="background:#5C7C9F"></span><span style="background:#2E4A6B"></span></div>
+          <div class="swatch-info"><strong>Pizarra &amp; Azul Noche</strong><small>Ejecutivo limpio</small></div>
+        </button>
+        <button type="button" class="theme-swatch" data-theme="grafito" onclick="previewObTheme('grafito')">
+          <div class="swatch-dots"><span style="background:#131416"></span><span style="background:#2E3239"></span><span style="background:#CBB292"></span></div>
+          <div class="swatch-info"><strong>Grafito Oscuro</strong><small>Dark mode minimal</small></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:18px;">
+      <label class="form-label" for="obCurrency">Moneda</label>
+      <select id="obCurrency">
+        <option value="S/">S/ (Soles)</option>
+        <option value="$">$ (USD)</option>
+        <option value="€">€ (EUR)</option>
+      </select>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-lg" style="width:100%;" onclick="completeOnboarding()">
+      Comenzar mi Life OS 2027 ✨
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     2. INTERFAZ PRINCIPAL
+     ============================================================ -->
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">27</div>
+      <div class="brand-text">
+        <h2>Agenda 2027</h2>
+        <span>Life OS Edition</span>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Inicio
+      </button>
+      <button class="nav-btn" data-view="planner" onclick="switchView('planner')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Hoy
+      </button>
+      <button class="nav-btn" data-view="calendar" onclick="switchView('calendar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Calendario 2027
+      </button>
+      <button class="nav-btn" data-view="goals" onclick="switchView('goals')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        Metas
+      </button>
+      <button class="nav-btn" data-view="habits" onclick="switchView('habits')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
+        Hábitos
+      </button>
+      <button class="nav-btn" data-view="finance" onclick="switchView('finance')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Gastos
+      </button>
+      <button class="nav-btn" data-view="gym" onclick="switchView('gym')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+        Gym &amp; Fitness 💪
+      </button>
+      <button class="nav-btn" data-view="academic" onclick="switchView('academic')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Área Académica 📚
+      </button>
+      <button class="nav-btn" data-view="journal" onclick="switchView('journal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        Visual Journal 🖼️
+      </button>
+      <button class="nav-btn" data-view="reflections" onclick="switchView('reflections')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Reflexiones
+      </button>
+      <button class="nav-btn" data-view="backup" onclick="switchView('backup')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Respaldo / Excel
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">100% Offline · Guardado local 🔒</div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="save-status" id="saveBadge">✓ Guardado automáticamente</div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="openOnboarding()">Personalizar</button>
+        <button class="btn btn-ghost btn-sm" onclick="switchView('academic')">📚 Estudio</button>
+        <button class="btn btn-primary btn-sm" onclick="switchView('gym')">💪 Gym</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ==================== INICIO (DASHBOARD) ==================== -->
+      <section id="view-dashboard" class="view-section active">
+        <div class="hero-card">
+          <div style="flex:1; min-width:240px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <span class="badge" id="dashGreetingBadge">Bienvenida</span>
+              <span class="badge success" id="dashFocusBadge">💪 Hipertrofia</span>
+              <span class="badge warn" id="dashKeywordBadge" style="display:none;"></span>
+            </div>
+            <h2 style="font-size:30px; font-weight:600; line-height:1.15;" id="dashTitle">¡Hola! ✨</h2>
+            <p style="color:var(--text-muted); font-size:14px; margin-top:6px;" id="dashMotivation"></p>
+
+            <div style="margin-top:14px;">
+              <div class="kpi-label" style="margin-bottom:6px;">Ánimo de hoy</div>
+              <div class="mood-bar" id="dashMoodBar"></div>
+            </div>
+          </div>
+
+          <svg class="hero-art" width="118" height="118" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary); flex-shrink:0;">
+            <rect x="18" y="24" width="54" height="72" rx="6" fill="var(--surface-2)"/>
+            <line x1="30" y1="24" x2="30" y2="96"/>
+            <line x1="38" y1="42" x2="62" y2="42"/>
+            <line x1="38" y1="52" x2="62" y2="52"/>
+            <line x1="38" y1="62" x2="54" y2="62"/>
+            <path d="M88 94 V54" />
+            <path d="M88 72 C76 72 74 60 84 58 C87 58 88 62 88 72 Z" fill="var(--primary-soft)"/>
+            <path d="M88 60 C98 60 104 48 94 44 C90 43 88 50 88 60 Z" fill="var(--primary-soft)"/>
+          </svg>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:18px;">
+          <div class="card card-hover">
+            <div class="kpi-label">✅ Tareas hoy</div>
+            <div class="kpi-val" id="kpiTasksVal">0/0</div>
+            <div class="progress-track"><div class="progress-fill success" id="kpiTasksBar" style="width:0%"></div></div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:6px;" id="kpiTasksSub">0% completadas</div>
+          </div>
+          <div class="card card-hover">
+            <div class="kpi-label">💪 Gym / Calorías</div>
+            <div class="kpi-val" id="kpiGymCal">0 kcal</div>
+            <div class="progress-track"><div class="progress-fill warn" id="kpiGymBar" style="width:0%"></div></div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:6px;" id="kpiGymSub">0/0 ejercicios</div>
+          </div>
+          <div class="card card-hover">
+            <div class="kpi-label">📚 Promedio Académico</div>
+            <div class="kpi-val" id="kpiAcadAvg">0.00</div>
+            <div class="progress-track"><div class="progress-fill" id="kpiAcadBar" style="width:0%"></div></div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:6px;" id="kpiAcadSub">0 entregas pendientes</div>
+          </div>
+          <div class="card card-hover">
+            <div class="kpi-label">💰 Balance del mes</div>
+            <div class="kpi-val" id="kpiBalanceVal">S/ 0.00</div>
+            <div class="progress-track"><div class="progress-fill success" id="kpiBalanceBar" style="width:0%"></div></div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:6px;" id="kpiBalanceSub">Ahorro estimado</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: 1fr 1.45fr; align-items:start;">
+          <div class="card" style="text-align:center; display:flex; flex-direction:column; align-items:center;">
+            <div class="kpi-label" style="margin-bottom:10px;">Anillo de progreso 2027</div>
+            <div id="dashRingArea"></div>
+            <div style="margin-top:12px; width:100%;">
+              <div class="kpi-label" style="margin-bottom:8px;">💧 Agua de hoy (<span id="dashWaterLabel">0</span>/8)</div>
+              <div class="water-row" style="justify-content:center;" id="dashWaterRow"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 style="font-size:18px; font-weight:600;">⭐ 3 Prioridades de hoy</h3>
+              <button class="btn btn-ghost btn-sm" onclick="switchView('planner')">Editar</button>
+            </div>
+            <div id="dashPrioritiesBox" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+            <div class="kpi-label" style="margin-bottom:8px;">Accesos rápidos</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="switchView('gym')">💪 Gym &amp; Fitness</button>
+              <button class="btn btn-ghost btn-sm" onclick="switchView('academic')">📚 Área Académica</button>
+              <button class="btn btn-ghost btn-sm" onclick="switchView('journal')">🖼️ Visual Journal</button>
+              <button class="btn btn-ghost btn-sm" onclick="switchView('calendar')">📅 Calendario</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HOY (DAILY PLANNER) ==================== -->
+      <section id="view-planner" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>🗒️ Planificador Diario</h2>
+            <p>Define tus 3 prioridades, lista de tareas, hidratación y gratitud.</p>
+          </div>
+        </div>
+        <div class="grid-2" style="align-items:start;">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <h3 style="font-size:17px; font-weight:600; margin-bottom:12px;">⭐ 3 Prioridades no negociables</h3>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <input type="text" id="prioInput0" placeholder="1. Prioridad principal..." oninput="updatePriority(0, this.value)" />
+                <input type="text" id="prioInput1" placeholder="2. Segunda prioridad..." oninput="updatePriority(1, this.value)" />
+                <input type="text" id="prioInput2" placeholder="3. Tercera prioridad..." oninput="updatePriority(2, this.value)" />
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="font-size:17px; font-weight:600; margin-bottom:8px;">💧 Agua (<span id="waterCountLabel">0</span>/8 vasos)</h3>
+              <div class="water-row" id="waterDropsRow"></div>
+            </div>
+            <div class="card">
+              <h3 style="font-size:17px; font-weight:600; margin-bottom:8px;">🙏 Gratitud del día</h3>
+              <textarea id="gratitudeInput" placeholder="Hoy agradezco por..." oninput="saveGratitude(this.value)"></textarea>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:17px; font-weight:600; margin-bottom:12px;">✅ Lista de tareas (To-Do)</h3>
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+              <input type="text" id="todoInput" placeholder="Nueva tarea..." onkeydown="if(event.key==='Enter') addTodo()" />
+              <button class="btn btn-primary btn-sm" onclick="addTodo()">Añadir</button>
+            </div>
+            <div id="todoList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CALENDARIO 2027 ==================== -->
+      <section id="view-calendar" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>📅 Calendario 2027</h2>
+            <p>Haz clic en cualquier día para añadir, editar o eliminar eventos.</p>
+          </div>
+        </div>
+        <div class="month-tabs" id="calMonthTabs"></div>
+        <div class="card">
+          <div class="cal-grid" style="margin-bottom:8px;">
+            <div class="cal-weekday">Lun</div><div class="cal-weekday">Mar</div><div class="cal-weekday">Mié</div>
+            <div class="cal-weekday">Jue</div><div class="cal-weekday">Vie</div><div class="cal-weekday">Sáb</div><div class="cal-weekday">Dom</div>
+          </div>
+          <div class="cal-grid" id="calDaysGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== METAS ==================== -->
+      <section id="view-goals" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>🎯 Metas 2027</h2>
+            <p>Organiza tus metas por área de vida y actualiza tu progreso.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:grid; grid-template-columns: 2fr 1.3fr 1fr auto; gap:10px;">
+            <input type="text" id="goalTitle" placeholder="Ej: Ahorrar para mi viaje, subir mi promedio..." />
+            <select id="goalArea">
+              <option value="Salud & Gym 💪">Salud &amp; Gym 💪</option>
+              <option value="Académico / Carrera 📚">Académico / Carrera 📚</option>
+              <option value="Finanzas 💰">Finanzas 💰</option>
+              <option value="Relaciones 💛">Relaciones 💛</option>
+              <option value="Crecimiento ✨">Crecimiento ✨</option>
+            </select>
+            <input type="date" id="goalDate" min="2027-01-01" max="2027-12-31" value="2027-06-30" />
+            <button class="btn btn-primary" onclick="addGoal()">Añadir</button>
+          </div>
+        </div>
+        <div id="goalsGrid" class="grid-2"></div>
+      </section>
+
+      <!-- ==================== HÁBITOS ==================== -->
+      <section id="view-habits" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>🌿 Seguimiento de Hábitos</h2>
+            <p>Marca tus días cumplidos y observa tu racha (🔥) y porcentaje mensual.</p>
+          </div>
+        </div>
+        <div class="month-tabs" id="habitMonthTabs"></div>
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <select id="habitEmoji" style="width:72px;">
+              <option value="💧">💧</option><option value="🏋️">🏋️</option><option value="📚">📚</option>
+              <option value="🥗">🥗</option><option value="💤">💤</option><option value="🧘">🧘</option><option value="✨">✨</option>
+            </select>
+            <input type="text" id="habitNameInput" placeholder="Nuevo hábito..." style="flex:1; min-width:200px;" onkeydown="if(event.key==='Enter') addHabit()" />
+            <button class="btn btn-primary" onclick="addHabit()">+ Añadir hábito</button>
+          </div>
+        </div>
+        <div class="card"><div class="table-wrap"><table class="habit-table" id="habitTable"></table></div></div>
+      </section>
+
+      <!-- ==================== GASTOS ==================== -->
+      <section id="view-finance" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>💰 Gastos y Presupuesto</h2>
+            <p>Control de ingresos y gastos con gráfico SVG por categoría.</p>
+          </div>
+          <select id="finMonthFilter" onchange="renderFinance()" style="width:auto;"></select>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="card"><div class="kpi-label">Ingresos</div><div class="kpi-val" style="color:var(--success);" id="finIncome">S/ 0.00</div></div>
+          <div class="card"><div class="kpi-label">Gastos</div><div class="kpi-val" style="color:var(--danger);" id="finExpense">S/ 0.00</div></div>
+          <div class="card"><div class="kpi-label">Balance neto</div><div class="kpi-val" id="finNet">S/ 0.00</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:grid; grid-template-columns: 1.1fr 1.3fr 1.5fr 1fr 1fr auto; gap:10px;">
+            <select id="finType">
+              <option value="Ingreso">Ingreso</option>
+              <option value="Gasto Fijo">Gasto Fijo</option>
+              <option value="Gasto Variable">Gasto Variable</option>
+            </select>
+            <select id="finCat">
+              <option value="💼 Sueldo / Ventas">💼 Sueldo / Ventas</option>
+              <option value="🏠 Hogar / Servicios">🏠 Hogar / Servicios</option>
+              <option value="🛒 Alimentación / Dieta">🛒 Alimentación / Dieta</option>
+              <option value="🏋️ Gym / Suplementos">🏋️ Gym / Suplementos</option>
+              <option value="📚 Libros / Cursos">📚 Libros / Cursos</option>
+              <option value="🚌 Transporte">🚌 Transporte</option>
+              <option value="☕ Ocio / Personal">☕ Ocio / Personal</option>
+              <option value="🐷 Ahorro">🐷 Ahorro</option>
+            </select>
+            <input type="text" id="finDesc" placeholder="Descripción..." />
+            <input type="number" id="finAmount" placeholder="Monto" step="0.01" min="0" />
+            <input type="date" id="finDate" min="2027-01-01" max="2027-12-31" value="2027-01-15" />
+            <button class="btn btn-primary" onclick="addFinance()">Guardar</button>
+          </div>
+        </div>
+        <div class="grid-2" style="grid-template-columns: 1.5fr 1fr; align-items:start;">
+          <div class="card">
+            <h3 style="font-size:17px; font-weight:600; margin-bottom:12px;">Movimientos</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Descripción</th><th style="text-align:right;">Monto</th><th></th></tr></thead>
+                <tbody id="finTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:17px; font-weight:600; margin-bottom:12px;">Gastos por categoría</h3>
+            <div id="finBarsArea"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== GYM & FITNESS ==================== -->
+      <section id="view-gym" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>💪 Gym &amp; Fitness</h2>
+            <p>Entrenamientos, sets, macros, dietas y progreso físico.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="kpi-label" style="margin:0;">Enfoque:</span>
+            <select id="gymFocusSelect" onchange="changeGymFocus(this.value)" style="width:auto; font-weight:600;">
+              <option value="Hipertrofia">💪 Hipertrofia</option>
+              <option value="Definición">🔥 Definición</option>
+              <option value="Fuerza">🏋️ Fuerza</option>
+              <option value="Mantenimiento">🌿 Mantenimiento</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="tab-pill active" data-gymtab="workout" onclick="switchSubTab('gym', 'workout')">🏋️ Entrenamiento &amp; Sets</button>
+          <button class="tab-pill" data-gymtab="diet" onclick="switchSubTab('gym', 'diet')">🥗 Dietas &amp; Comidas</button>
+          <button class="tab-pill" data-gymtab="progress" onclick="switchSubTab('gym', 'progress')">📸 Progreso (Fotos &amp; Medidas)</button>
+        </div>
+
+        <div class="sub-panel active" id="gym-panel-workout">
+          <div class="grid-2" style="grid-template-columns: 1.65fr 1fr; align-items:start;">
+            <div>
+              <div class="card" style="margin-bottom:16px;">
+                <h3 style="font-size:16px; font-weight:600; margin-bottom:12px;">Agregar ejercicio</h3>
+                <div style="display:grid; grid-template-columns: 1.8fr 1.2fr; gap:10px; margin-bottom:10px;">
+                  <input type="text" id="exName" placeholder="Ej: Press Banca, Sentadilla..." />
+                  <select id="exMuscle">
+                    <option value="Pecho">Pecho</option><option value="Espalda">Espalda</option>
+                    <option value="Pierna / Glúteo">Pierna / Glúteo</option><option value="Hombro">Hombro</option>
+                    <option value="Brazo">Brazo</option><option value="Core">Core</option><option value="Cardio">Cardio</option>
+                  </select>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:10px; align-items:end;">
+                  <div><label class="form-label">Sets</label><input type="number" id="exSets" value="4" min="1" /></div>
+                  <div><label class="form-label">Reps</label><input type="text" id="exReps" value="10-12" /></div>
+                  <div><label class="form-label">Peso</label><input type="text" id="exWeight" placeholder="40 kg" /></div>
+                  <button class="btn btn-primary" onclick="addExercise()">+ Agregar</button>
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; margin-top:10px; cursor:pointer;">
+                  <input type="checkbox" id="exIsPR" style="width:auto;" /> 🏆 Marcar como Récord Personal (PR)
+                </label>
+              </div>
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <h3 style="font-size:16px; font-weight:600;">Rutina actual</h3>
+                  <span class="badge success" id="workoutDoneBadge">0/0 completados</span>
+                </div>
+                <div id="exerciseList"></div>
+              </div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div class="kpi-label">⏱️ Cronómetro de descanso</div>
+              <div class="timer-display" id="timerDisplay">01:30</div>
+              <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px;">
+                <button class="btn btn-ghost btn-sm" onclick="setRestTimer(30)">30s</button>
+                <button class="btn btn-ghost btn-sm" onclick="setRestTimer(60)">60s</button>
+                <button class="btn btn-ghost btn-sm" onclick="setRestTimer(90)">90s</button>
+                <button class="btn btn-ghost btn-sm" onclick="setRestTimer(120)">120s</button>
+              </div>
+              <div style="display:flex; gap:8px; justify-content:center;">
+                <button class="btn btn-primary" id="timerToggleBtn" onclick="toggleRestTimer()">Iniciar</button>
+                <button class="btn btn-ghost" onclick="resetRestTimer()">Reiniciar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="gym-panel-diet">
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <h3 style="font-size:17px; font-weight:600;">🎯 Metas diarias de macros</h3>
+              <button class="btn btn-ghost btn-sm" onclick="saveMacroGoalsFromInputs()">Guardar metas</button>
+            </div>
+            <div class="grid-4">
+              <div><label class="form-label">Calorías (kcal)</label><input type="number" id="goalCal" /><div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;"><span id="sumCal">0</span> / <span id="lblCal">2200</span></div><div class="progress-track" style="margin-top:4px;"><div class="progress-fill warn" id="barCal" style="width:0%"></div></div></div>
+              <div><label class="form-label">Proteína (g)</label><input type="number" id="goalPro" /><div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;"><span id="sumPro">0</span> / <span id="lblPro">140</span> g</div><div class="progress-track" style="margin-top:4px;"><div class="progress-fill" id="barPro" style="width:0%"></div></div></div>
+              <div><label class="form-label">Carbos (g)</label><input type="number" id="goalCarb" /><div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;"><span id="sumCarb">0</span> / <span id="lblCarb">240</span> g</div><div class="progress-track" style="margin-top:4px;"><div class="progress-fill success" id="barCarb" style="width:0%"></div></div></div>
+              <div><label class="form-label">Grasas (g)</label><input type="number" id="goalFat" /><div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;"><span id="sumFat">0</span> / <span id="lblFat">65</span> g</div><div class="progress-track" style="margin-top:4px;"><div class="progress-fill" id="barFat" style="width:0%"></div></div></div>
+            </div>
+          </div>
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <h3 style="font-size:16px; font-weight:600; margin-bottom:12px;">Registrar comida</h3>
+              <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:8px; margin-bottom:8px;">
+                <select id="mealType"><option value="Desayuno">🍳 Desayuno</option><option value="Almuerzo">🍽️ Almuerzo</option><option value="Cena">🌙 Cena</option><option value="Snack">🍎 Snack</option></select>
+                <input type="text" id="mealName" placeholder="Ej: Avena con proteína..." />
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin-bottom:10px;">
+                <div><label class="form-label">Kcal</label><input type="number" id="mealCal" placeholder="0" /></div>
+                <div><label class="form-label">Prot (g)</label><input type="number" id="mealPro" placeholder="0" /></div>
+                <div><label class="form-label">Carb (g)</label><input type="number" id="mealCarb" placeholder="0" /></div>
+                <div><label class="form-label">Grasa (g)</label><input type="number" id="mealFat" placeholder="0" /></div>
+              </div>
+              <button class="btn btn-primary btn-sm" style="width:100%; margin-bottom:14px;" onclick="addMeal()">+ Agregar comida</button>
+              <div id="mealList"></div>
+            </div>
+            <div class="card">
+              <h3 style="font-size:16px; font-weight:600; margin-bottom:8px;">📋 Mi Plan / Dieta Semanal</h3>
+              <input type="file" accept="image/*" onchange="uploadDietImage(event)" style="margin-bottom:8px;" />
+              <div id="dietImgPreviewWrap"></div>
+              <label class="form-label" style="margin-top:10px;">Notas o menú semanal</label>
+              <textarea id="dietNotesInput" style="min-height:120px;" placeholder="Menú semanal y suplementos..." oninput="saveDietNotes(this.value)"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-panel" id="gym-panel-progress">
+          <div class="grid-2" style="margin-bottom:16px; align-items:start;">
+            <div class="card">
+              <h3 style="font-size:16px; font-weight:600; margin-bottom:10px;">📸 Subir foto de progreso</h3>
+              <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; margin-bottom:10px;">
+                <div><label class="form-label">Fecha</label><input type="date" id="photoDate" value="2027-01-01" /></div>
+                <div><label class="form-label">Peso (kg)</label><input type="text" id="photoWeight" placeholder="68.5" /></div>
+                <div><label class="form-label">Etiqueta</label><select id="photoLabel"><option value="Frente">Frente</option><option value="Espalda">Espalda</option><option value="Perfil">Perfil</option></select></div>
+              </div>
+              <input type="file" accept="image/*" onchange="uploadProgressPhoto(event)" />
+            </div>
+            <div class="card">
+              <h3 style="font-size:16px; font-weight:600; margin-bottom:10px;">📏 Registrar medidas</h3>
+              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-bottom:10px;">
+                <div><label class="form-label">Fecha</label><input type="date" id="measDate" value="2027-01-01" /></div>
+                <div><label class="form-label">Peso (kg)</label><input type="text" id="measWeight" placeholder="kg" /></div>
+                <div><label class="form-label">Cintura (cm)</label><input type="text" id="measWaist" placeholder="cm" /></div>
+                <div><label class="form-label">Pecho (cm)</label><input type="text" id="measChest" placeholder="cm" /></div>
+                <div><label class="form-label">Brazo (cm)</label><input type="text" id="measArm" placeholder="cm" /></div>
+                <div><label class="form-label">Pierna (cm)</label><input type="text" id="measLeg" placeholder="cm" /></div>
+              </div>
+              <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addMeasurement()">+ Guardar medidas</button>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:16px; font-weight:600; margin-bottom:12px;">Galería de progreso</h3>
+            <div class="photo-grid" id="progressGallery"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:16px; font-weight:600; margin-bottom:12px;">Historial de medidas</h3>
+            <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Peso</th><th>Cintura</th><th>Pecho</th><th>Brazo</th><th>Pierna</th><th></th></tr></thead><tbody id="measTableBody"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ÁREA ACADÉMICA (NUEVO) ==================== -->
+      <section id="view-academic" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>📚 Área Académica</h2>
+            <p>Gestiona tus cursos, promedio ponderado, entregas y sesiones Pomodoro.</p>
+          </div>
+          <span class="badge success" style="font-size:13px; padding:6px 14px;" id="acadAvgBadge">Promedio ponderado: 0.00</span>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="tab-pill active" data-acadtab="courses" onclick="switchSubTab('academic', 'courses')">📖 Cursos &amp; Notas</button>
+          <button class="tab-pill" data-acadtab="tasks" onclick="switchSubTab('academic', 'tasks')">📝 Entregas &amp; Exámenes</button>
+          <button class="tab-pill" data-acadtab="pomodoro" onclick="switchSubTab('academic', 'pomodoro')">⏱️ Temporizador Pomodoro</button>
+        </div>
+
+        <!-- Cursos & Promedio Ponderado -->
+        <div class="sub-panel active" id="academic-panel-courses">
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:16px; font-weight:600; margin-bottom:12px;">Añadir curso</h3>
+            <div style="display:grid; grid-template-columns: 1.8fr 0.8fr 0.9fr 1.3fr 1.2fr auto; gap:8px; align-items:end;">
+              <div><label class="form-label">Nombre del curso</label><input type="text" id="crsName" placeholder="Ej: Cálculo I" /></div>
+              <div><label class="form-label">Créditos</label><input type="number" id="crsCredits" value="4" min="1" /></div>
+              <div><label class="form-label">Nota / Meta</label><input type="number" id="crsGrade" value="16" step="0.1" min="0" max="20" /></div>
+              <div><label class="form-label">Profesor</label><input type="text" id="crsProf" placeholder="Ej: Ing. Pérez" /></div>
+              <div><label class="form-label">Horario</label><input type="text" id="crsSched" placeholder="Lun-Mié 8am" /></div>
+              <button class="btn btn-primary" onclick="addCourse()">+ Añadir</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Curso</th><th>Créditos</th><th>Nota / Meta</th><th>Profesor</th><th>Horario</th><th></th></tr></thead>
+                <tbody id="coursesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Entregas, Exámenes y Proyectos -->
+        <div class="sub-panel" id="academic-panel-tasks">
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:16px; font-weight:600; margin-bottom:12px;">Nueva entrega / examen / proyecto</h3>
+            <div style="display:grid; grid-template-columns: 1.8fr 1.2fr 1fr 1fr auto; gap:8px; align-items:end;">
+              <div><label class="form-label">Título</label><input type="text" id="atTitle" placeholder="Ej: Examen Parcial, Ensayo..." /></div>
+              <div><label class="form-label">Curso</label><input type="text" id="atCourse" placeholder="Ej: Cálculo I" /></div>
+              <div><label class="form-label">Fecha límite</label><input type="date" id="atDue" value="2027-02-15" /></div>
+              <div><label class="form-label">Prioridad</label><select id="atPrio"><option value="Alta">🔥 Alta</option><option value="Media">⚡ Media</option><option value="Baja">🌿 Baja</option></select></div>
+              <button class="btn btn-primary" onclick="addAcadTask()">+ Añadir</button>
+            </div>
+          </div>
+          <div class="card">
+            <div id="acadTasksList"></div>
+          </div>
+        </div>
+
+        <!-- Pomodoro Focus Timer -->
+        <div class="sub-panel" id="academic-panel-pomodoro">
+          <div class="card" style="max-width:480px; margin:0 auto; text-align:center; padding:30px;">
+            <span class="badge" id="pomoModeBadge">🎯 Modo Enfoque (25 min)</span>
+            <div class="timer-display" id="pomoDisplay" style="font-size:56px; margin:16px 0;">25:00</div>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:18px;">
+              <button class="btn btn-ghost btn-sm" onclick="setPomoMode(25, '🎯 Modo Enfoque (25 min)')">25m Enfoque</button>
+              <button class="btn btn-ghost btn-sm" onclick="setPomoMode(5, '☕ Descanso Corto (5 min)')">5m Pausa</button>
+              <button class="btn btn-ghost btn-sm" onclick="setPomoMode(15, '🌿 Descanso Largo (15 min)')">15m Pausa</button>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:center; margin-bottom:18px;">
+              <button class="btn btn-primary btn-lg" id="pomoToggleBtn" onclick="togglePomo()">Iniciar</button>
+              <button class="btn btn-ghost btn-lg" onclick="resetPomo()">Reiniciar</button>
+            </div>
+            <div style="font-size:13px; color:var(--text-muted);">
+              Sesiones completadas hoy: <strong style="color:var(--primary);" id="pomoCount">0</strong> 🍅
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VISUAL JOURNAL (NUEVO) ==================== -->
+      <section id="view-journal" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>🖼️ Visual Journal</h2>
+            <p>Tu Vision Board 2027 y entradas estéticas de diario con fotos.</p>
+          </div>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="tab-pill active" data-jtab="vision" onclick="switchSubTab('journal', 'vision')">✨ Vision Board 2027</button>
+          <button class="tab-pill" data-jtab="entries" onclick="switchSubTab('journal', 'entries')">📓 Entradas de Diario</button>
+        </div>
+
+        <!-- Vision Board 2027 -->
+        <div class="sub-panel active" id="journal-panel-vision">
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:16px; font-weight:600; margin-bottom:10px;">Agregar imagen a tu Vision Board</h3>
+            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1.2fr; gap:10px; align-items:end;">
+              <div><label class="form-label">Afirmación / Pie de foto</label><input type="text" id="vbCaption" placeholder="Ej: Mi primer viaje internacional en 2027..." /></div>
+              <div><label class="form-label">Categoría</label>
+                <select id="vbCat">
+                  <option value="Viajes">✈️ Viajes</option>
+                  <option value="Carrera">🎯 Carrera</option>
+                  <option value="Salud">💪 Salud</option>
+                  <option value="Amor">💛 Amor</option>
+                  <option value="Estilo de vida">✨ Estilo de vida</option>
+                  <option value="Finanzas">💰 Finanzas</option>
+                </select>
+              </div>
+              <div><label class="form-label">Subir imagen</label><input type="file" accept="image/*" onchange="uploadVisionImage(event)" /></div>
+            </div>
+          </div>
+          <div class="photo-grid" id="visionBoardGrid"></div>
+        </div>
+
+        <!-- Aesthetic Journal Entries -->
+        <div class="sub-panel" id="journal-panel-entries">
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:16px; font-weight:600; margin-bottom:12px;">Nueva entrada estética</h3>
+            <div style="display:grid; grid-template-columns: 1.6fr 0.9fr 0.9fr 1fr; gap:8px; margin-bottom:10px;">
+              <input type="text" id="jeTitle" placeholder="Título de tu reflexión..." />
+              <input type="date" id="jeDate" value="2027-01-01" />
+              <select id="jeMood"><option value="😊">😊 Feliz</option><option value="😌">😌 Calma</option><option value="🤩">🤩 Inspirado/a</option><option value="💭">💭 Pensativo/a</option><option value="😔">😔 Sensible</option></select>
+              <select id="jeTag">
+                <option value="Vida">Vida</option><option value="Gratitud">Gratitud</option>
+                <option value="Viajes">Viajes</option><option value="Aprendizaje">Aprendizaje</option><option value="Fitness">Fitness</option>
+              </select>
+            </div>
+            <textarea id="jeText" placeholder="Escribe libremente tus pensamientos, memorias o intenciones..." style="margin-bottom:10px;"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <input type="file" id="jePhotoInput" accept="image/*" style="width:auto;" onchange="stageJournalPhoto(event)" />
+              <button class="btn btn-primary" onclick="addJournalEntry()">Guardar entrada ✨</button>
+            </div>
+            <div id="jeStagedPreview" style="margin-top:8px;"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span class="kpi-label" style="margin:0;">Filtrar por etiqueta:</span>
+            <select id="jeTagFilter" onchange="renderJournal()" style="width:auto;">
+              <option value="all">Todas</option>
+              <option value="Vida">Vida</option><option value="Gratitud">Gratitud</option>
+              <option value="Viajes">Viajes</option><option value="Aprendizaje">Aprendizaje</option><option value="Fitness">Fitness</option>
+            </select>
+          </div>
+          <div id="journalEntriesList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== REFLEXIONES ==================== -->
+      <section id="view-reflections" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>📖 Reflexiones y Logros</h2>
+            <p>Evalúa tu mes y tu año 2027 con calma.</p>
+          </div>
+        </div>
+        <div class="month-tabs" id="refMonthTabs"></div>
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="font-size:20px; font-weight:600; margin-bottom:14px;">Evaluación de <span id="refMonthName">Enero</span> 2027</h3>
+          <div class="grid-2">
+            <div><label class="form-label">🏆 3 mayores logros del mes</label><textarea id="refAch" oninput="saveRef('ach', this.value)"></textarea></div>
+            <div><label class="form-label">✨ Lo mejor que viví</label><textarea id="refBest" oninput="saveRef('best', this.value)"></textarea></div>
+            <div><label class="form-label">🔧 Qué quiero mejorar</label><textarea id="refImp" oninput="saveRef('imp', this.value)"></textarea></div>
+            <div><label class="form-label">💡 Aprendizaje principal</label><textarea id="refLearn" oninput="saveRef('learn', this.value)"></textarea></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:20px; font-weight:600; margin-bottom:14px;">🎉 Cierre Anual 2027</h3>
+          <div class="grid-2">
+            <div><label class="form-label">Resumen de mi 2027</label><textarea id="annSummary" oninput="saveAnnual('summary', this.value)"></textarea></div>
+            <div><label class="form-label">Carta para mi yo del 2028</label><textarea id="annLetter" oninput="saveAnnual('letter', this.value)"></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== RESPALDO / EXCEL ==================== -->
+      <section id="view-backup" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>💾 Respaldo y Exportación a Excel</h2>
+            <p>Descarga tu copia completa en JSON o exporta tus datos a CSV UTF-8 para Excel.</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="card">
+            <h3 style="font-size:17px; font-weight:600; margin-bottom:8px;">Copia de seguridad (.JSON)</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Incluye todos los módulos y las imágenes comprimidas.</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="exportJSON()">⬇ Exportar .json</button>
+              <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">⬆ Importar .json</button>
+              <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:17px; font-weight:600; margin-bottom:8px;">Exportar a Excel (.CSV UTF-8)</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-ghost" onclick="exportCSV('finance')">💰 Gastos (.csv)</button>
+              <button class="btn btn-ghost" onclick="exportCSV('goals')">🎯 Metas (.csv)</button>
+              <button class="btn btn-ghost" onclick="exportCSV('habits')">🌿 Hábitos (.csv)</button>
+              <button class="btn btn-ghost" onclick="exportCSV('gym')">💪 Gym (.csv)</button>
+              <button class="btn btn-ghost" onclick="exportCSV('academic')">📚 Académico (.csv)</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px; font-weight:600; color:var(--danger); margin-bottom:6px;">Zona de reinicio</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Borra todos los datos locales y vuelve al asistente inicial.</p>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger); border-color:var(--danger-soft);" onclick="resetAll()">🗑 Restablecer todo</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Navegación inferior móvil -->
+<nav class="mobile-nav">
+  <button class="mobile-nav-btn active" data-mview="dashboard" onclick="switchView('dashboard')"><span class="m-ico">🏡</span>Inicio</button>
+  <button class="mobile-nav-btn" data-mview="planner" onclick="switchView('planner')"><span class="m-ico">🗒️</span>Hoy</button>
+  <button class="mobile-nav-btn" data-mview="gym" onclick="switchView('gym')"><span class="m-ico">💪</span>Gym</button>
+  <button class="mobile-nav-btn" data-mview="academic" onclick="switchView('academic')"><span class="m-ico">📚</span>Estudio</button>
+  <button class="mobile-nav-btn" data-mview="journal" onclick="switchView('journal')"><span class="m-ico">🖼️</span>Journal</button>
+  <button class="mobile-nav-btn" data-mview="backup" onclick="switchView('backup')"><span class="m-ico">💾</span>Más</button>
+</nav>
+
+<!-- Modal Calendario -->
+<div class="modal-backdrop" id="calModal" onclick="if(event.target===this) closeCalModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="font-size:20px; font-weight:600;" id="calModalTitle">1 de Enero 2027</h3>
+      <button class="btn btn-danger-ghost btn-sm" onclick="closeCalModal()">✕</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <select id="calEvEmoji" style="width:66px;">
+        <option value="📌">📌</option><option value="🏋️">🏋️</option><option value="📚">📚</option>
+        <option value="💼">💼</option><option value="🎂">🎂</option><option value="✈️">✈️</option><option value="✨">✨</option>
+      </select>
+      <input type="text" id="calEvText" placeholder="Evento o recordatorio..." onkeydown="if(event.key==='Enter') addCalEvent()" />
+      <button class="btn btn-primary btn-sm" onclick="addCalEvent()">+</button>
+    </div>
+    <div id="calModalList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Guardado</div>
+
+<script>
+  /* ============================================================
+     ESTADO GLOBAL & PERSISTENCIA (agenda_2027_minimal_v4)
+     ============================================================ */
+  const STORAGE_KEY = 'agenda_2027_minimal_v4';
+  const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const MOODS = [
+    { e: '😊', label: 'Feliz' }, { e: '😌', label: 'En calma' },
+    { e: '🤩', label: 'Motivado/a' }, { e: '😐', label: 'Normal' }, { e: '😴', label: 'Cansado/a' }
+  ];
+
+  function defaultState() {
+    return {
+      onboarded: false,
+      profile: { name: '', gender: 'mujer', theme: 'marfil', currency: 'S/', keyword: '', focus: 'Hipertrofia' },
+      selectedMonth: 0,
+      selectedDay: '2027-01-01',
+      mood: '😊',
+      water: 3,
+      gratitude: '',
+      priorities: ['Avanzar mis metas del mes', 'Cumplir mi rutina de gym', 'Estudiar con foco (2 pomodoros)'],
+      todos: [
+        { id: 1, text: 'Organizar mi semana académica', done: false },
+        { id: 2, text: 'Registrar mis comidas de hoy', done: false }
+      ],
+      events: { '2027-01-01': [{ id: 101, emoji: '✨', text: 'Inicio del 2027', done: true }] },
+      goals: [
+        { id: 201, title: 'Subir mi promedio ponderado a 16+', area: 'Académico / Carrera 📚', date: '2027-07-15', progress: 35, done: false },
+        { id: 202, title: 'Entrenar 4 veces por semana', area: 'Salud & Gym 💪', date: '2027-06-30', progress: 40, done: false }
+      ],
+      habits: [
+        { id: 301, emoji: '💧', name: 'Tomar 2L de agua', checks: { '2027-01-01': true, '2027-01-02': true } },
+        { id: 302, emoji: '🏋️', name: 'Entrenar / Gym', checks: { '2027-01-01': true } },
+        { id: 303, emoji: '📚', name: 'Estudiar 25m (Pomodoro)', checks: {} }
+      ],
+      finance: [
+        { id: 401, type: 'Ingreso', cat: '💼 Sueldo / Ventas', desc: 'Ingreso principal', amount: 2800, date: '2027-01-05' },
+        { id: 402, type: 'Gasto Fijo', cat: '🏋️ Gym / Suplementos', desc: 'Mensualidad Gym', amount: 120, date: '2027-01-06' }
+      ],
+      gym: {
+        exercises: [
+          { id: 501, name: 'Press de Banca', muscle: 'Pecho', sets: 4, reps: '8-10', weight: '50 kg', done: false, pr: true },
+          { id: 502, name: 'Sentadilla Libre', muscle: 'Pierna / Glúteo', sets: 4, reps: '10-12', weight: '60 kg', done: false, pr: false }
+        ],
+        macroGoals: { cal: 2200, pro: 140, carb: 240, fat: 65 },
+        meals: [{ id: 601, type: 'Desayuno', name: 'Avena + Proteína + Plátano', cal: 460, pro: 32, carb: 58, fat: 9 }],
+        dietNotes: '', dietImage: '', photos: [],
+        measurements: [{ id: 701, date: '2027-01-01', weight: '68', waist: '76', chest: '96', arm: '34', leg: '56' }]
+      },
+      academic: {
+        courses: [
+          { id: 801, name: 'Cálculo I', credits: 4, grade: 16.5, prof: 'Ing. Quispe', schedule: 'Lun-Mié 8am' },
+          { id: 802, name: 'Programación II', credits: 4, grade: 17.5, prof: 'Mg. Paredes', schedule: 'Mar-Jue 10am' }
+        ],
+        tasks: [
+          { id: 901, title: 'Práctica Calificada 1', course: 'Cálculo I', due: '2027-02-12', prio: 'Alta', done: false }
+        ],
+        pomoSessions: 0
+      },
+      journal: {
+        vision: [],
+        entries: [
+          { id: 1001, date: '2027-01-01', mood: '✨', title: 'Intención para mi 2027', tag: 'Vida', text: 'Este año quiero priorizar mi salud, mi disciplina académica y disfrutar cada pequeño progreso.', img: '' }
+        ]
+      },
+      reflections: {},
+      annual: { summary: '', letter: '' }
+    };
+  }
+
+  let state = loadState();
+  let obGender = state.profile.gender;
+  let obTheme = state.profile.theme;
+  let obFocus = state.profile.focus || 'Hipertrofia';
+  let stagedJournalPhoto = '';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const def = defaultState();
+      return {
+        ...def, ...parsed,
+        profile: { ...def.profile, ...(parsed.profile || {}) },
+        gym: { ...def.gym, ...(parsed.gym || {}), macroGoals: { ...def.gym.macroGoals, ...((parsed.gym && parsed.gym.macroGoals) || {}) } },
+        academic: { ...def.academic, ...(parsed.academic || {}) },
+        journal: { ...def.journal, ...(parsed.journal || {}) },
+        annual: { ...def.annual, ...(parsed.annual || {}) }
+      };
+    } catch { return defaultState(); }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const b = document.getElementById('saveBadge');
+      b.classList.add('pulse');
+      setTimeout(() => b.classList.remove('pulse'), 250);
+    } catch {
+      showToast('⚠️ Espacio lleno en localStorage. Borra algunas imágenes.');
+    }
+    renderDashboard();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function money(n) {
+    return `${state.profile.currency || 'S/'} ${Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+  function daysIn2027(m) { return new Date(2027, m + 1, 0).getDate(); }
+
+  /* Compresión de imágenes con HTML5 Canvas para localStorage */
+  function compressImage(file, maxWidth, quality, cb) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ============================================================
+     ONBOARDING & NAVEGACIÓN
+     ============================================================ */
+  function openOnboarding() {
+    obGender = state.profile.gender || 'mujer';
+    obTheme = state.profile.theme || 'marfil';
+    obFocus = state.profile.focus || 'Hipertrofia';
+    document.getElementById('obName').value = state.profile.name || '';
+    document.getElementById('obKeyword').value = state.profile.keyword || '';
+    document.getElementById('obCurrency').value = state.profile.currency || 'S/';
+    syncObUI();
+    document.getElementById('onboardingOverlay').classList.remove('hidden');
+  }
+  function selectObGender(g) {
+    obGender = g;
+    if (!state.onboarded) previewObTheme(g === 'mujer' ? 'salvia' : g === 'varon' ? 'pizarra' : 'marfil');
+    syncObUI();
+  }
+  function selectObFocus(f) { obFocus = f; syncObUI(); }
+  function previewObTheme(t) { obTheme = t; document.documentElement.setAttribute('data-theme', t); syncObUI(); }
+  function syncObUI() {
+    document.querySelectorAll('[data-gender]').forEach(b => b.classList.toggle('selected', b.dataset.gender === obGender));
+    document.querySelectorAll('[data-focus]').forEach(b => b.classList.toggle('selected', b.dataset.focus === obFocus));
+    document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('selected', b.dataset.theme === obTheme));
+  }
+  function completeOnboarding() {
+    state.profile.name = document.getElementById('obName').value.trim();
+    state.profile.gender = obGender;
+    state.profile.theme = obTheme;
+    state.profile.focus = obFocus;
+    state.profile.currency = document.getElementById('obCurrency').value;
+    state.profile.keyword = document.getElementById('obKeyword').value.trim();
+    state.onboarded = true;
+    document.documentElement.setAttribute('data-theme', state.profile.theme);
+    document.getElementById('onboardingOverlay').classList.add('hidden');
+    saveState(); renderAll(); showToast('¡Tu Life OS 2027 está listo! ✨');
+  }
+
+  function switchView(v) {
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mview === v));
+    document.getElementById('view-' + v).classList.add('active');
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function switchSubTab(section, panel) {
+    const parent = document.getElementById('view-' + section);
+    parent.querySelectorAll('.tab-pill').forEach(b => {
+      const key = b.dataset.gymtab || b.dataset.acadtab || b.dataset.jtab;
+      b.classList.toggle('active', key === panel);
+    });
+    parent.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`${section}-panel-${panel}`).classList.add('active');
+  }
+  function selectMonth(m) {
+    state.selectedMonth = m; saveState();
+    renderMonthTabs(); renderCalendar(); renderHabits(); renderReflections();
+  }
+  function renderMonthTabs() {
+    const html = MONTHS.map((m, i) => `<button class="tab-pill ${state.selectedMonth === i ? 'active' : ''}" onclick="selectMonth(${i})">${m}</button>`).join('');
+    document.getElementById('calMonthTabs').innerHTML = html;
+    document.getElementById('habitMonthTabs').innerHTML = html;
+    document.getElementById('refMonthTabs').innerHTML = html;
+    const f = document.getElementById('finMonthFilter');
+    if (!f.options.length) f.innerHTML = `<option value="all">Todo 2027</option>` + MONTHS.map((m, i) => `<option value="${String(i + 1).padStart(2, '0')}">${m} 2027</option>`).join('');
+  }
+
+  /* ============================================================
+     DASHBOARD
+     ============================================================ */
+  function setMood(e) { state.mood = e; saveState(); showToast(`Ánimo: ${e}`); }
+  function setWater(n) { state.water = state.water === n ? n - 1 : n; saveState(); renderPlanner(); }
+  function calcWeightedAvg() {
+    let sumCred = 0, sumProd = 0;
+    state.academic.courses.forEach(c => { const cr = Number(c.credits)||0, gr = Number(c.grade)||0; sumCred += cr; sumProd += cr*gr; });
+    return sumCred > 0 ? sumProd / sumCred : 0;
+  }
+  function calcHabitsMonthPct(m) {
+    if (!state.habits.length) return 0;
+    const d = daysIn2027(m), ms = String(m + 1).padStart(2, '0');
+    let ok = 0;
+    state.habits.forEach(h => { for (let i = 1; i <= d; i++) if (h.checks && h.checks[`2027-${ms}-${String(i).padStart(2,'0')}`]) ok++; });
+    return Math.round((ok / (state.habits.length * d)) * 100);
+  }
+  function calcStreak(checks, m) {
+    const days = daysIn2027(m), ms = String(m + 1).padStart(2, '0');
+    let maxS = 0, cur = 0;
+    for (let d = 1; d <= days; d++) {
+      if (checks && checks[`2027-${ms}-${String(d).padStart(2, '0')}`]) { cur++; if (cur > maxS) maxS = cur; }
+      else cur = 0;
+    }
+    return maxS;
+  }
+
+  function renderDashboard() {
+    const g = state.profile.gender;
+    const greet = g === 'mujer' ? 'Bienvenida' : g === 'varon' ? 'Bienvenido' : 'Bienvenido/a';
+    document.getElementById('dashGreetingBadge').textContent = greet;
+    document.getElementById('dashFocusBadge').textContent = `💪 ${state.profile.focus || 'Hipertrofia'}`;
+    document.getElementById('dashTitle').textContent = state.profile.name ? `¡Hola, ${state.profile.name}! ✨` : `¡${greet}! ✨`;
+    document.getElementById('dashMotivation').textContent = 'Tu vida, tu físico, tus estudios y tu visión 2027 en un solo lugar.';
+
+    const kw = document.getElementById('dashKeywordBadge');
+    if (state.profile.keyword) { kw.style.display = 'inline-flex'; kw.textContent = `2027: ${state.profile.keyword}`; }
+    else kw.style.display = 'none';
+
+    document.getElementById('dashMoodBar').innerHTML = MOODS.map(m =>
+      `<button class="mood-btn ${state.mood === m.e ? 'active' : ''}" onclick="setMood('${m.e}')">${m.e} <span>${m.label}</span></button>`
+    ).join('');
+
+    const tDone = state.todos.filter(t => t.done).length;
+    const tPct = state.todos.length ? Math.round((tDone / state.todos.length) * 100) : 0;
+    document.getElementById('kpiTasksVal').textContent = `${tDone}/${state.todos.length}`;
+    document.getElementById('kpiTasksBar').style.width = `${tPct}%`;
+    document.getElementById('kpiTasksSub').textContent = `${tPct}% completadas`;
+
+    const totalCal = state.gym.meals.reduce((s, m) => s + Number(m.cal || 0), 0);
+    const calGoal = Number(state.gym.macroGoals.cal || 2000);
+    const exDone = state.gym.exercises.filter(e => e.done).length;
+    document.getElementById('kpiGymCal').textContent = `${totalCal} kcal`;
+    document.getElementById('kpiGymBar').style.width = `${Math.min(100, Math.round((totalCal/calGoal)*100))}%`;
+    document.getElementById('kpiGymSub').textContent = `${exDone}/${state.gym.exercises.length} ejercicios`;
+
+    const avg = calcWeightedAvg();
+    const pendingAt = state.academic.tasks.filter(t => !t.done).length;
+    document.getElementById('kpiAcadAvg').textContent = avg.toFixed(2);
+    document.getElementById('kpiAcadBar').style.width = `${Math.min(100, Math.round((avg/20)*100))}%`;
+    document.getElementById('kpiAcadSub').textContent = `${pendingAt} entrega(s) pendiente(s)`;
+
+    let inc = 0, exp = 0;
+    state.finance.forEach(f => { if (f.type === 'Ingreso') inc += Number(f.amount); else exp += Number(f.amount); });
+    const bal = inc - exp;
+    const bPct = inc > 0 ? Math.max(0, Math.min(100, Math.round((bal / inc) * 100))) : 0;
+    document.getElementById('kpiBalanceVal').textContent = money(bal);
+    document.getElementById('kpiBalanceBar').style.width = `${bPct}%`;
+    document.getElementById('kpiBalanceSub').textContent = `Ahorro: ${bPct}%`;
+
+    const hPct = calcHabitsMonthPct(state.selectedMonth);
+    const gAvg = state.goals.length ? Math.round(state.goals.reduce((s, x) => s + (x.done ? 100 : Number(x.progress || 0)), 0) / state.goals.length) : 0;
+    const score = Math.round((gAvg + hPct + tPct) / 3);
+    const r = 52, c = 2 * Math.PI * r, off = c - (score / 100) * c;
+    document.getElementById('dashRingArea').innerHTML = `
+      <svg width="132" height="132" viewBox="0 0 132 132">
+        <circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--border)" stroke-width="10"/>
+        <circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--primary)" stroke-width="10"
+          stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round"
+          transform="rotate(-90 66 66)" style="transition: stroke-dashoffset 0.5s ease;"/>
+        <text x="66" y="64" text-anchor="middle" fill="var(--text)" font-size="24" font-family="var(--heading-font)" font-weight="600">${score}%</text>
+        <text x="66" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700" letter-spacing="1">2027</text>
+      </svg>`;
+
+    document.getElementById('dashWaterLabel').textContent = state.water || 0;
+    document.getElementById('dashWaterRow').innerHTML = Array.from({ length: 8 }, (_, i) =>
+      `<button class="water-drop ${i < state.water ? 'filled' : ''}" onclick="setWater(${i + 1})">💧</button>`
+    ).join('');
+
+    document.getElementById('dashPrioritiesBox').innerHTML = state.priorities.map((p, i) => `
+      <div style="display:flex; align-items:center; gap:10px; padding:9px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+        <span style="width:22px; height:22px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0;">${i + 1}</span>
+        <span style="font-size:13.5px;">${esc(p || 'Sin definir')}</span>
+      </div>`).join('');
+  }
+
+  /* ============================================================
+     PLANIFICADOR, CALENDARIO, METAS, HÁBITOS, GASTOS
+     ============================================================ */
+  function updatePriority(i, v) { state.priorities[i] = v; saveState(); }
+  function saveGratitude(v) { state.gratitude = v; saveState(); }
+  function addTodo() {
+    const text = document.getElementById('todoInput').value.trim(); if (!text) return;
+    state.todos.push({ id: Date.now(), text, done: false });
+    document.getElementById('todoInput').value = ''; saveState(); renderPlanner();
+  }
+  function toggleTodo(id) { const t = state.todos.find(x => x.id === id); if (t) t.done = !t.done; saveState(); renderPlanner(); }
+  function delTodo(id) { state.todos = state.todos.filter(x => x.id !== id); saveState(); renderPlanner(); }
+  function renderPlanner() {
+    [0,1,2].forEach(i => document.getElementById('prioInput'+i).value = state.priorities[i] || '');
+    document.getElementById('gratitudeInput').value = state.gratitude || '';
+    document.getElementById('waterCountLabel').textContent = state.water || 0;
+    document.getElementById('waterDropsRow').innerHTML = Array.from({ length: 8 }, (_, i) =>
+      `<button class="water-drop ${i < state.water ? 'filled' : ''}" onclick="setWater(${i + 1})">💧</button>`
+    ).join('');
+    document.getElementById('todoList').innerHTML = state.todos.length
+      ? state.todos.map(t => `<div class="list-row ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${t.id})" style="width:auto;" /><span class="list-text">${esc(t.text)}</span><button class="btn btn-danger-ghost btn-sm" onclick="delTodo(${t.id})">✕</button></div>`).join('')
+      : `<div style="font-size:13px; color:var(--text-muted);">Sin tareas pendientes.</div>`;
+  }
+
+  function renderCalendar() {
+    const m = state.selectedMonth, days = daysIn2027(m), ms = String(m + 1).padStart(2, '0');
+    const offset = (new Date(2027, m, 1).getDay() + 6) % 7;
+    let html = '';
+    for (let i = 0; i < offset; i++) html += `<div class="cal-day empty"></div>`;
+    for (let d = 1; d <= days; d++) {
+      const ds = `2027-${ms}-${String(d).padStart(2,'0')}`;
+      const evs = state.events[ds] || [];
+      html += `<div class="cal-day ${state.selectedDay===ds?'selected':''}" onclick="openCalModal('${ds}')"><span class="cal-num">${d}</span><div class="cal-dots">${evs.slice(0,3).map(()=>`<span class="cal-dot"></span>`).join('')}</div></div>`;
+    }
+    document.getElementById('calDaysGrid').innerHTML = html;
+  }
+  function openCalModal(ds) {
+    state.selectedDay = ds; const p = ds.split('-');
+    document.getElementById('calModalTitle').textContent = `${Number(p[2])} de ${MONTHS[Number(p[1])-1]} 2027`;
+    renderCalModalList(); document.getElementById('calModal').classList.add('open');
+  }
+  function closeCalModal() { document.getElementById('calModal').classList.remove('open'); }
+  function renderCalModalList() {
+    const list = state.events[state.selectedDay] || [];
+    document.getElementById('calModalList').innerHTML = list.length
+      ? list.map(ev => `<div class="list-row ${ev.done?'done':''}"><input type="checkbox" ${ev.done?'checked':''} onchange="toggleCalEv(${ev.id})" style="width:auto;" /><span class="list-text">${ev.emoji||'📌'} ${esc(ev.text)}</span><button class="btn btn-danger-ghost btn-sm" onclick="delCalEv(${ev.id})">✕</button></div>`).join('')
+      : `<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:8px;">Sin eventos para este día.</div>`;
+  }
+  function addCalEvent() {
+    const text = document.getElementById('calEvText').value.trim(); if (!text) return;
+    if (!state.events[state.selectedDay]) state.events[state.selectedDay] = [];
+    state.events[state.selectedDay].push({ id: Date.now(), emoji: document.getElementById('calEvEmoji').value, text, done: false });
+    document.getElementById('calEvText').value = ''; saveState(); renderCalendar(); renderCalModalList();
+  }
+  function toggleCalEv(id) { const ev = (state.events[state.selectedDay]||[]).find(x=>x.id===id); if (ev) ev.done=!ev.done; saveState(); renderCalModalList(); }
+  function delCalEv(id) { state.events[state.selectedDay] = (state.events[state.selectedDay]||[]).filter(x=>x.id!==id); saveState(); renderCalendar(); renderCalModalList(); }
+
+  function addGoal() {
+    const title = document.getElementById('goalTitle').value.trim(); if (!title) return;
+    state.goals.push({ id: Date.now(), title, area: document.getElementById('goalArea').value, date: document.getElementById('goalDate').value, progress: 0, done: false });
+    document.getElementById('goalTitle').value = ''; saveState(); renderGoals(); showToast('Meta añadida 🎯');
+  }
+  function setGoalPct(id, val) {
+    const g = state.goals.find(x=>x.id===id); if (!g) return;
+    g.progress = Number(val); g.done = g.progress >= 100;
+    document.getElementById('gp-'+id).textContent = `${g.progress}%`;
+    document.getElementById('gb-'+id).style.width = `${g.progress}%`; saveState();
+  }
+  function delGoal(id) { state.goals = state.goals.filter(x=>x.id!==id); saveState(); renderGoals(); }
+  function renderGoals() {
+    document.getElementById('goalsGrid').innerHTML = state.goals.length
+      ? state.goals.map(g => `<div class="card card-hover" style="display:flex; flex-direction:column; gap:10px;"><div style="display:flex; justify-content:space-between; align-items:flex-start;"><div><span class="badge ${g.done?'success':''}">${esc(g.area)}</span><h4 style="font-size:16px; margin-top:6px;">${esc(g.title)}</h4><small style="color:var(--text-muted);">${g.date||'2027'}</small></div><button class="btn btn-danger-ghost btn-sm" onclick="delGoal(${g.id})">✕</button></div><div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;"><span>Progreso</span><span id="gp-${g.id}">${g.progress}%</span></div><div class="progress-track"><div class="progress-fill ${g.done?'success':''}" id="gb-${g.id}" style="width:${g.progress}%"></div></div><input type="range" min="0" max="100" value="${g.progress}" oninput="setGoalPct(${g.id}, this.value)" /></div>`).join('')
+      : `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Aún no tienes metas registradas.</div>`;
+  }
+
+  function addHabit() {
+    const name = document.getElementById('habitNameInput').value.trim(); if (!name) return;
+    state.habits.push({ id: Date.now(), emoji: document.getElementById('habitEmoji').value, name, checks: {} });
+    document.getElementById('habitNameInput').value = ''; saveState(); renderHabits();
+  }
+  function toggleHabit(id, ds) {
+    const h = state.habits.find(x=>x.id===id); if (!h) return;
+    if (!h.checks) h.checks = {}; h.checks[ds] = !h.checks[ds]; saveState(); renderHabits();
+  }
+  function delHabit(id) { state.habits = state.habits.filter(x=>x.id!==id); saveState(); renderHabits(); }
+  function renderHabits() {
+    const m = state.selectedMonth, days = daysIn2027(m), ms = String(m + 1).padStart(2, '0');
+    let html = `<thead><tr><th>Hábito · ${MONTHS[m]}</th>`;
+    for (let d=1; d<=days; d++) html += `<th>${d}</th>`;
+    html += `<th>%</th><th>🔥</th><th></th></tr></thead><tbody>`;
+    if (!state.habits.length) html += `<tr><td colspan="${days+4}" style="padding:18px; color:var(--text-muted);">Añade un hábito arriba.</td></tr>`;
+    else state.habits.forEach(h => {
+      let c = 0; html += `<tr><td><strong>${h.emoji||'🌿'} ${esc(h.name)}</strong></td>`;
+      for (let d=1; d<=days; d++) {
+        const ds = `2027-${ms}-${String(d).padStart(2,'0')}`, ok = h.checks && h.checks[ds];
+        if (ok) c++;
+        html += `<td><button class="habit-dot ${ok?'checked pop-anim':''}" onclick="toggleHabit(${h.id},'${ds}')">${ok?'✓':''}</button></td>`;
+      }
+      html += `<td><strong>${Math.round((c/days)*100)}%</strong></td><td>${calcStreak(h.checks,m)}d</td><td><button class="btn btn-danger-ghost btn-sm" onclick="delHabit(${h.id})">✕</button></td></tr>`;
+    });
+    document.getElementById('habitTable').innerHTML = html + `</tbody>`;
+  }
+
+  function addFinance() {
+    const amount = parseFloat(document.getElementById('finAmount').value);
+    if (isNaN(amount) || amount <= 0) return showToast('Ingresa un monto válido.');
+    const cat = document.getElementById('finCat').value;
+    state.finance.unshift({ id: Date.now(), type: document.getElementById('finType').value, cat, desc: document.getElementById('finDesc').value.trim() || cat, amount, date: document.getElementById('finDate').value || '2027-01-15' });
+    document.getElementById('finDesc').value = ''; document.getElementById('finAmount').value = '';
+    saveState(); renderFinance(); showToast('Movimiento guardado 💰');
+  }
+  function delFinance(id) { state.finance = state.finance.filter(x=>x.id!==id); saveState(); renderFinance(); }
+  function renderFinance() {
+    const fm = document.getElementById('finMonthFilter').value || 'all';
+    const items = state.finance.filter(f => fm === 'all' || (f.date && f.date.slice(5,7) === fm));
+    let inc = 0, exp = 0; const cats = {};
+    items.forEach(f => { if (f.type === 'Ingreso') inc += Number(f.amount); else { exp += Number(f.amount); cats[f.cat] = (cats[f.cat]||0)+Number(f.amount); } });
+    document.getElementById('finIncome').textContent = money(inc);
+    document.getElementById('finExpense').textContent = money(exp);
+    document.getElementById('finNet').textContent = money(inc - exp);
+    document.getElementById('finTableBody').innerHTML = items.length
+      ? items.map(f => `<tr><td>${f.date}</td><td><span class="badge ${f.type==='Ingreso'?'success':'danger'}">${f.type}</span></td><td>${esc(f.cat)}</td><td>${esc(f.desc)}</td><td style="text-align:right;font-weight:600;">${f.type==='Ingreso'?'+':'-'}${money(f.amount)}</td><td style="text-align:right;"><button class="btn btn-danger-ghost btn-sm" onclick="delFinance(${f.id})">✕</button></td></tr>`).join('')
+      : `<tr><td colspan="6" style="text-align:center; padding:16px; color:var(--text-muted);">Sin movimientos.</td></tr>`;
+    const entries = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+    document.getElementById('finBarsArea').innerHTML = entries.length
+      ? entries.map(([cat, amt]) => {
+          const pct = exp > 0 ? Math.round((amt/exp)*100) : 0;
+          return `<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span>${esc(cat)}</span><strong>${money(amt)}</strong></div><svg width="100%" height="7" viewBox="0 0 100 7" preserveAspectRatio="none"><rect width="100" height="7" rx="3.5" fill="var(--surface-2)"/><rect width="${pct}" height="7" rx="3.5" fill="var(--primary)"/></svg></div>`;
+        }).join('')
+      : `<div style="font-size:13px;color:var(--text-muted);">Registra gastos para ver el gráfico.</div>`;
+  }
+
+  /* ============================================================
+     GYM & FITNESS
+     ============================================================ */
+  function changeGymFocus(f) { state.profile.focus = f; saveState(); showToast(`Enfoque: ${f} 💪`); }
+  function addExercise() {
+    const name = document.getElementById('exName').value.trim(); if (!name) return showToast('Escribe el ejercicio.');
+    state.gym.exercises.push({ id: Date.now(), name, muscle: document.getElementById('exMuscle').value, sets: document.getElementById('exSets').value || 3, reps: document.getElementById('exReps').value || '10', weight: document.getElementById('exWeight').value || '-', pr: document.getElementById('exIsPR').checked, done: false });
+    document.getElementById('exName').value = ''; document.getElementById('exWeight').value = ''; document.getElementById('exIsPR').checked = false;
+    saveState(); renderGym(); showToast('Ejercicio añadido 🏋️');
+  }
+  function toggleExercise(id) { const e = state.gym.exercises.find(x => x.id === id); if (e) e.done = !e.done; saveState(); renderGym(); }
+  function delExercise(id) { state.gym.exercises = state.gym.exercises.filter(x => x.id !== id); saveState(); renderGym(); }
+
+  let timerSeconds = 90, timerDefault = 90, timerInterval = null;
+  function updateTimerDisplay() {
+    document.getElementById('timerDisplay').textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`;
+  }
+  function setRestTimer(sec) { clearInterval(timerInterval); timerInterval = null; timerDefault = sec; timerSeconds = sec; document.getElementById('timerToggleBtn').textContent = 'Iniciar'; updateTimerDisplay(); }
+  function toggleRestTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; document.getElementById('timerToggleBtn').textContent = 'Continuar'; }
+    else {
+      document.getElementById('timerToggleBtn').textContent = 'Pausar';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
+        else { clearInterval(timerInterval); timerInterval = null; document.getElementById('timerToggleBtn').textContent = 'Iniciar'; showToast('⏰ ¡Descanso terminado!'); }
+      }, 1000);
+    }
+  }
+  function resetRestTimer() { setRestTimer(timerDefault); }
+
+  function saveMacroGoalsFromInputs() {
+    state.gym.macroGoals = { cal: +document.getElementById('goalCal').value||2000, pro: +document.getElementById('goalPro').value||120, carb: +document.getElementById('goalCarb').value||220, fat: +document.getElementById('goalFat').value||60 };
+    saveState(); renderGym(); showToast('Metas de macros guardadas ✓');
+  }
+  function addMeal() {
+    const name = document.getElementById('mealName').value.trim(); if (!name) return showToast('Escribe la comida.');
+    state.gym.meals.push({ id: Date.now(), type: document.getElementById('mealType').value, name, cal: +document.getElementById('mealCal').value||0, pro: +document.getElementById('mealPro').value||0, carb: +document.getElementById('mealCarb').value||0, fat: +document.getElementById('mealFat').value||0 });
+    ['mealName','mealCal','mealPro','mealCarb','mealFat'].forEach(id => document.getElementById(id).value = '');
+    saveState(); renderGym(); showToast('Comida registrada 🥗');
+  }
+  function delMeal(id) { state.gym.meals = state.gym.meals.filter(x => x.id !== id); saveState(); renderGym(); }
+  function saveDietNotes(v) { state.gym.dietNotes = v; saveState(); }
+  function uploadDietImage(e) { const f = e.target.files[0]; if (!f) return; compressImage(f, 800, 0.72, url => { state.gym.dietImage = url; saveState(); renderGym(); showToast('Dieta guardada ✓'); }); }
+  function removeDietImage() { state.gym.dietImage = ''; saveState(); renderGym(); }
+  function uploadProgressPhoto(e) {
+    const f = e.target.files[0]; if (!f) return;
+    compressImage(f, 640, 0.68, url => {
+      state.gym.photos.unshift({ id: Date.now(), date: document.getElementById('photoDate').value||'2027-01-01', weight: document.getElementById('photoWeight').value||'-', label: document.getElementById('photoLabel').value, img: url });
+      saveState(); renderGym(); showToast('Foto de progreso guardada 📸');
+    }); e.target.value = '';
+  }
+  function delPhoto(id) { state.gym.photos = state.gym.photos.filter(x => x.id !== id); saveState(); renderGym(); }
+  function addMeasurement() {
+    state.gym.measurements.unshift({ id: Date.now(), date: document.getElementById('measDate').value||'2027-01-01', weight: document.getElementById('measWeight').value||'-', waist: document.getElementById('measWaist').value||'-', chest: document.getElementById('measChest').value||'-', arm: document.getElementById('measArm').value||'-', leg: document.getElementById('measLeg').value||'-' });
+    ['measWeight','measWaist','measChest','measArm','measLeg'].forEach(id => document.getElementById(id).value = '');
+    saveState(); renderGym(); showToast('Medidas registradas 📏');
+  }
+  function delMeasurement(id) { state.gym.measurements = state.gym.measurements.filter(x => x.id !== id); saveState(); renderGym(); }
+  function renderGym() {
+    document.getElementById('gymFocusSelect').value = state.profile.focus || 'Hipertrofia';
+    const doneCount = state.gym.exercises.filter(e => e.done).length;
+    document.getElementById('workoutDoneBadge').textContent = `${doneCount}/${state.gym.exercises.length} completados`;
+    document.getElementById('exerciseList').innerHTML = state.gym.exercises.length
+      ? state.gym.exercises.map(e => `<div class="list-row ${e.done?'done':''}"><input type="checkbox" ${e.done?'checked':''} onchange="toggleExercise(${e.id})" style="width:auto;" /><div class="list-text"><strong>${esc(e.name)}</strong> ${e.pr?'<span class="badge warn">🏆 PR</span>':''}<br/><small style="color:var(--text-muted);">${esc(e.muscle)} · ${e.sets}×${esc(e.reps)} · ${esc(e.weight)}</small></div><button class="btn btn-danger-ghost btn-sm" onclick="delExercise(${e.id})">✕</button></div>`).join('')
+      : `<div style="font-size:13px; color:var(--text-muted);">Sin ejercicios registrados.</div>`;
+
+    const mg = state.gym.macroGoals;
+    document.getElementById('goalCal').value = mg.cal; document.getElementById('lblCal').textContent = mg.cal;
+    document.getElementById('goalPro').value = mg.pro; document.getElementById('lblPro').textContent = mg.pro;
+    document.getElementById('goalCarb').value = mg.carb; document.getElementById('lblCarb').textContent = mg.carb;
+    document.getElementById('goalFat').value = mg.fat; document.getElementById('lblFat').textContent = mg.fat;
+    let sCal=0, sPro=0, sCarb=0, sFat=0;
+    state.gym.meals.forEach(m => { sCal+=+m.cal; sPro+=+m.pro; sCarb+=+m.carb; sFat+=+m.fat; });
+    document.getElementById('sumCal').textContent = sCal; document.getElementById('sumPro').textContent = sPro;
+    document.getElementById('sumCarb').textContent = sCarb; document.getElementById('sumFat').textContent = sFat;
+    document.getElementById('barCal').style.width = `${Math.min(100, Math.round((sCal/(mg.cal||1))*100))}%`;
+    document.getElementById('barPro').style.width = `${Math.min(100, Math.round((sPro/(mg.pro||1))*100))}%`;
+    document.getElementById('barCarb').style.width = `${Math.min(100, Math.round((sCarb/(mg.carb||1))*100))}%`;
+    document.getElementById('barFat').style.width = `${Math.min(100, Math.round((sFat/(mg.fat||1))*100))}%`;
+
+    document.getElementById('mealList').innerHTML = state.gym.meals.length
+      ? state.gym.meals.map(m => `<div class="list-row"><div class="list-text"><strong>${esc(m.type)}: ${esc(m.name)}</strong><br/><small style="color:var(--text-muted);">${m.cal} kcal · P ${m.pro}g · C ${m.carb}g · G ${m.fat}g</small></div><button class="btn btn-danger-ghost btn-sm" onclick="delMeal(${m.id})">✕</button></div>`).join('')
+      : `<div style="font-size:13px; color:var(--text-muted);">Sin comidas registradas.</div>`;
+    document.getElementById('dietNotesInput').value = state.gym.dietNotes || '';
+    document.getElementById('dietImgPreviewWrap').innerHTML = state.gym.dietImage
+      ? `<img src="${state.gym.dietImage}" class="diet-preview-img" alt="Dieta" /><button class="btn btn-danger-ghost btn-sm" style="margin-top:6px;" onclick="removeDietImage()">Quitar imagen</button>` : '';
+    document.getElementById('progressGallery').innerHTML = state.gym.photos.length
+      ? state.gym.photos.map(p => `<div class="photo-card"><img src="${p.img}" alt="Progreso" /><div class="photo-meta"><div><strong>${esc(p.label)}</strong> · ${esc(p.weight)} kg<br/><small style="color:var(--text-muted);">${p.date}</small></div><button class="btn btn-danger-ghost btn-sm" onclick="delPhoto(${p.id})">✕</button></div></div>`).join('')
+      : `<div style="font-size:13px; color:var(--text-muted);">Sube tu primera foto arriba.</div>`;
+    document.getElementById('measTableBody').innerHTML = state.gym.measurements.length
+      ? state.gym.measurements.map(m => `<tr><td>${m.date}</td><td>${esc(m.weight)} kg</td><td>${esc(m.waist)} cm</td><td>${esc(m.chest)} cm</td><td>${esc(m.arm)} cm</td><td>${esc(m.leg)} cm</td><td style="text-align:right;"><button class="btn btn-danger-ghost btn-sm" onclick="delMeasurement(${m.id})">✕</button></td></tr>`).join('')
+      : `<tr><td colspan="7" style="text-align:center; padding:14px; color:var(--text-muted);">Sin medidas registradas.</td></tr>`;
+  }
+
+  /* ============================================================
+     ÁREA ACADÉMICA (NUEVO)
+     ============================================================ */
+  function addCourse() {
+    const name = document.getElementById('crsName').value.trim(); if (!name) return showToast('Escribe el nombre del curso.');
+    state.academic.courses.push({
+      id: Date.now(), name,
+      credits: +document.getElementById('crsCredits').value || 1,
+      grade: +document.getElementById('crsGrade').value || 0,
+      prof: document.getElementById('crsProf').value.trim() || '-',
+      schedule: document.getElementById('crsSched').value.trim() || '-'
+    });
+    ['crsName','crsProf','crsSched'].forEach(id => document.getElementById(id).value = '');
+    saveState(); renderAcademic(); showToast('Curso añadido 📚');
+  }
+  function updateCourseGrade(id, val) {
+    const c = state.academic.courses.find(x => x.id === id);
+    if (c) c.grade = Number(val) || 0;
+    saveState(); renderAcademic();
+  }
+  function delCourse(id) { state.academic.courses = state.academic.courses.filter(x => x.id !== id); saveState(); renderAcademic(); }
+
+  function addAcadTask() {
+    const title = document.getElementById('atTitle').value.trim(); if (!title) return showToast('Escribe el título de la entrega.');
+    state.academic.tasks.push({
+      id: Date.now(), title,
+      course: document.getElementById('atCourse').value.trim() || 'General',
+      due: document.getElementById('atDue').value || '2027-02-15',
+      prio: document.getElementById('atPrio').value,
+      done: false
+    });
+    document.getElementById('atTitle').value = '';
+    saveState(); renderAcademic(); showToast('Entrega añadida 📝');
+  }
+  function toggleAcadTask(id) { const t = state.academic.tasks.find(x => x.id === id); if (t) t.done = !t.done; saveState(); renderAcademic(); }
+  function delAcadTask(id) { state.academic.tasks = state.academic.tasks.filter(x => x.id !== id); saveState(); renderAcademic(); }
+
+  // Pomodoro Timer
+  let pomoSeconds = 25 * 60, pomoDefault = 25 * 60, pomoInterval = null;
+  function updatePomoDisplay() {
+    document.getElementById('pomoDisplay').textContent = `${String(Math.floor(pomoSeconds/60)).padStart(2,'0')}:${String(pomoSeconds%60).padStart(2,'0')}`;
+  }
+  function setPomoMode(mins, label) {
+    clearInterval(pomoInterval); pomoInterval = null;
+    pomoDefault = mins * 60; pomoSeconds = mins * 60;
+    document.getElementById('pomoModeBadge').textContent = label;
+    document.getElementById('pomoToggleBtn').textContent = 'Iniciar';
+    updatePomoDisplay();
+  }
+  function togglePomo() {
+    if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; document.getElementById('pomoToggleBtn').textContent = 'Continuar'; }
+    else {
+      document.getElementById('pomoToggleBtn').textContent = 'Pausar';
+      pomoInterval = setInterval(() => {
+        if (pomoSeconds > 0) { pomoSeconds--; updatePomoDisplay(); }
+        else {
+          clearInterval(pomoInterval); pomoInterval = null;
+          document.getElementById('pomoToggleBtn').textContent = 'Iniciar';
+          if (pomoDefault === 25 * 60) { state.academic.pomoSessions = (state.academic.pomoSessions || 0) + 1; saveState(); renderAcademic(); }
+          showToast('🍅 ¡Sesión Pomodoro completada!');
+        }
+      }, 1000);
+    }
+  }
+  function resetPomo() { clearInterval(pomoInterval); pomoInterval = null; pomoSeconds = pomoDefault; document.getElementById('pomoToggleBtn').textContent = 'Iniciar'; updatePomoDisplay(); }
+
+  function renderAcademic() {
+    const avg = calcWeightedAvg();
+    document.getElementById('acadAvgBadge').textContent = `Promedio ponderado: ${avg.toFixed(2)}`;
+    document.getElementById('pomoCount').textContent = state.academic.pomoSessions || 0;
+
+    document.getElementById('coursesTableBody').innerHTML = state.academic.courses.length
+      ? state.academic.courses.map(c => `
+        <tr>
+          <td><strong>${esc(c.name)}</strong></td>
+          <td>${c.credits}</td>
+          <td><input type="number" step="0.1" min="0" max="20" value="${c.grade}" style="width:78px; padding:4px 7px;" onchange="updateCourseGrade(${c.id}, this.value)" /></td>
+          <td>${esc(c.prof)}</td>
+          <td>${esc(c.schedule)}</td>
+          <td style="text-align:right;"><button class="btn btn-danger-ghost btn-sm" onclick="delCourse(${c.id})">✕</button></td>
+        </tr>`).join('')
+      : `<tr><td colspan="6" style="text-align:center; padding:14px; color:var(--text-muted);">Sin cursos registrados.</td></tr>`;
+
+    const sorted = [...state.academic.tasks].sort((a, b) => a.done - b.done || a.due.localeCompare(b.due));
+    document.getElementById('acadTasksList').innerHTML = sorted.length
+      ? sorted.map(t => {
+          const pClass = t.prio === 'Alta' ? 'danger' : t.prio === 'Media' ? 'warn' : 'success';
+          return `<div class="list-row ${t.done?'done':''}">
+            <input type="checkbox" ${t.done?'checked':''} onchange="toggleAcadTask(${t.id})" style="width:auto;" />
+            <div class="list-text">
+              <strong>${esc(t.title)}</strong> <span class="badge ${pClass}">${t.prio}</span><br/>
+              <small style="color:var(--text-muted);">${esc(t.course)} · Vence: ${t.due}</small>
+            </div>
+            <button class="btn btn-danger-ghost btn-sm" onclick="delAcadTask(${t.id})">✕</button>
+          </div>`;
+        }).join('')
+      : `<div style="font-size:13px; color:var(--text-muted);">Sin entregas pendientes.</div>`;
+  }
+
+  /* ============================================================
+     VISUAL JOURNAL (NUEVO)
+     ============================================================ */
+  function uploadVisionImage(e) {
+    const f = e.target.files[0]; if (!f) return;
+    compressImage(f, 700, 0.72, url => {
+      state.journal.vision.unshift({
+        id: Date.now(),
+        caption: document.getElementById('vbCaption').value.trim() || 'Mi meta 2027',
+        cat: document.getElementById('vbCat').value,
+        img: url
+      });
+      document.getElementById('vbCaption').value = '';
+      saveState(); renderJournal(); showToast('Imagen añadida al Vision Board ✨');
+    }); e.target.value = '';
+  }
+  function delVision(id) { state.journal.vision = state.journal.vision.filter(x => x.id !== id); saveState(); renderJournal(); }
+
+  function stageJournalPhoto(e) {
+    const f = e.target.files[0]; if (!f) return;
+    compressImage(f, 700, 0.72, url => {
+      stagedJournalPhoto = url;
+      document.getElementById('jeStagedPreview').innerHTML = `<img src="${url}" class="journal-img" alt="Vista previa" />`;
+    });
+  }
+  function addJournalEntry() {
+    const title = document.getElementById('jeTitle').value.trim();
+    const text = document.getElementById('jeText').value.trim();
+    if (!title && !text) return showToast('Escribe un título o reflexión.');
+    state.journal.entries.unshift({
+      id: Date.now(),
+      title: title || 'Reflexión',
+      date: document.getElementById('jeDate').value || '2027-01-01',
+      mood: document.getElementById('jeMood').value,
+      tag: document.getElementById('jeTag').value,
+      text,
+      img: stagedJournalPhoto
+    });
+    document.getElementById('jeTitle').value = '';
+    document.getElementById('jeText').value = '';
+    document.getElementById('jePhotoInput').value = '';
+    document.getElementById('jeStagedPreview').innerHTML = '';
+    stagedJournalPhoto = '';
+    saveState(); renderJournal(); showToast('Entrada guardada en tu Journal 📓');
+  }
+  function delJournalEntry(id) { state.journal.entries = state.journal.entries.filter(x => x.id !== id); saveState(); renderJournal(); }
+
+  function renderJournal() {
+    document.getElementById('visionBoardGrid').innerHTML = state.journal.vision.length
+      ? state.journal.vision.map(v => `
+        <div class="photo-card">
+          <img src="${v.img}" alt="${esc(v.caption)}" />
+          <div class="photo-meta">
+            <div><span class="badge">${esc(v.cat)}</span><div style="margin-top:5px; font-weight:500;">${esc(v.caption)}</div></div>
+            <button class="btn btn-danger-ghost btn-sm" onclick="delVision(${v.id})">✕</button>
+          </div>
+        </div>`).join('')
+      : `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Sube imágenes inspiradoras para crear tu Vision Board 2027 ✨</div>`;
+
+    const tf = document.getElementById('jeTagFilter').value || 'all';
+    const items = state.journal.entries.filter(x => tf === 'all' || x.tag === tf);
+    document.getElementById('journalEntriesList').innerHTML = items.length
+      ? items.map(x => `
+        <div class="journal-entry">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px;">
+            <div>
+              <span class="badge">${esc(x.tag)}</span>
+              <span style="font-size:12px; color:var(--text-muted); margin-left:6px;">${x.date}</span>
+              <h4 style="font-size:19px; font-family:var(--heading-font); margin-top:4px;">${x.mood} ${esc(x.title)}</h4>
+            </div>
+            <button class="btn btn-danger-ghost btn-sm" onclick="delJournalEntry(${x.id})">✕</button>
+          </div>
+          <p style="font-size:14px; white-space:pre-line;">${esc(x.text)}</p>
+          ${x.img ? `<img src="${x.img}" class="journal-img" alt="Foto de entrada" />` : ''}
+        </div>`).join('')
+      : `<div class="card" style="text-align:center; color:var(--text-muted);">No hay entradas para esta etiqueta.</div>`;
+  }
+
+  /* ============================================================
+     REFLEXIONES & RESPALDO / EXCEL
+     ============================================================ */
+  function renderReflections() {
+    const m = state.selectedMonth;
+    document.getElementById('refMonthName').textContent = MONTHS[m];
+    const r = state.reflections[m] || {};
+    document.getElementById('refAch').value = r.ach || ''; document.getElementById('refBest').value = r.best || '';
+    document.getElementById('refImp').value = r.imp || ''; document.getElementById('refLearn').value = r.learn || '';
+    document.getElementById('annSummary').value = (state.annual && state.annual.summary) || '';
+    document.getElementById('annLetter').value = (state.annual && state.annual.letter) || '';
+  }
+  function saveRef(k, v) { const m = state.selectedMonth; if (!state.reflections[m]) state.reflections[m] = {}; state.reflections[m][k] = v; saveState(); }
+  function saveAnnual(k, v) { if (!state.annual) state.annual = {}; state.annual[k] = v; saveState(); }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'agenda_2027_life_os_respaldo.json'; a.click();
+    URL.revokeObjectURL(url); showToast('Respaldo .json descargado ✓');
+  }
+  function importJSON(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        state = { ...defaultState(), ...JSON.parse(ev.target.result) };
+        document.documentElement.setAttribute('data-theme', state.profile.theme || 'marfil');
+        saveState(); renderAll(); showToast('Respaldo restaurado ✓');
+      } catch { showToast('Archivo inválido'); }
+    }; reader.readAsText(file); e.target.value = '';
+  }
+  function exportCSV(type) {
+    let csv = '\uFEFF';
+    if (type === 'finance') {
+      csv += 'Fecha,Tipo,Categoria,Descripcion,Monto,Moneda\n';
+      state.finance.forEach(f => { csv += `"${f.date}","${f.type}","${f.cat}","${(f.desc||'').replace(/"/g,'""')}",${f.amount},"${state.profile.currency}"\n`; });
+    } else if (type === 'goals') {
+      csv += 'Meta,Area,Fecha,Progreso (%),Completada\n';
+      state.goals.forEach(g => { csv += `"${g.title.replace(/"/g,'""')}","${g.area}","${g.date}",${g.progress},${g.done?'SI':'NO'}\n`; });
+    } else if (type === 'habits') {
+      const m = state.selectedMonth, d = daysIn2027(m), ms = String(m + 1).padStart(2, '0');
+      csv += `Habito (${MONTHS[m]}),` + Array.from({ length: d }, (_, i) => i + 1).join(',') + '\n';
+      state.habits.forEach(h => { csv += `"${h.name.replace(/"/g,'""')}",` + Array.from({ length: d }, (_, i) => h.checks && h.checks[`2027-${ms}-${String(i+1).padStart(2,'0')}`] ? 'SI' : '').join(',') + '\n'; });
+    } else if (type === 'gym') {
+      csv += 'Seccion,Nombre,Detalle,Sets/Kcal,Reps/Prot,Peso/Carb,PR/Grasa\n';
+      state.gym.exercises.forEach(e => { csv += `"Ejercicio","${e.name.replace(/"/g,'""')}","${e.muscle}",${e.sets},"${e.reps}","${e.weight}","${e.pr?'PR':''}"\n`; });
+      state.gym.meals.forEach(m => { csv += `"Comida","${m.name.replace(/"/g,'""')}","${m.type}",${m.cal},${m.pro},${m.carb},${m.fat}\n`; });
+    } else if (type === 'academic') {
+      csv += 'Tipo,Nombre,Detalle,Creditos/Fecha,Nota/Prioridad,Estado/Profesor\n';
+      state.academic.courses.forEach(c => { csv += `"Curso","${c.name.replace(/"/g,'""')}","${c.schedule}",${c.credits},${c.grade},"${c.prof}"\n`; });
+      state.academic.tasks.forEach(t => { csv += `"Entrega","${t.title.replace(/"/g,'""')}","${t.course}","${t.due}","${t.prio}","${t.done?'Completada':'Pendiente'}"\n`; });
+    }
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `agenda_2027_${type}.csv`; a.click();
+    URL.revokeObjectURL(url); showToast(`Exportado agenda_2027_${type}.csv`);
+  }
+  function resetAll() {
+    if (!confirm('¿Deseas restablecer toda tu Agenda 2027 · Life OS Edition?')) return;
+    localStorage.removeItem(STORAGE_KEY); state = defaultState();
+    document.documentElement.setAttribute('data-theme', state.profile.theme);
+    renderAll(); openOnboarding();
+  }
+
+  function renderAll() {
+    document.documentElement.setAttribute('data-theme', state.profile.theme || 'marfil');
+    renderMonthTabs(); renderDashboard(); renderPlanner(); renderCalendar();
+    renderGoals(); renderHabits(); renderFinance(); renderGym();
+    renderAcademic(); renderJournal(); renderReflections();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    renderAll(); updateTimerDisplay(); updatePomoDisplay();
+    if (!state.onboarded) openOnboarding();
+    else document.getElementById('onboardingOverlay').classList.add('hidden');
+  });
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js')
+        .then(() => console.log('Agenda 2027 PWA lista para usar sin internet'))
+        .catch(err => console.log('Error al registrar SW:', err));
+    });
+  }
+</script>
+</body>
+</html>
