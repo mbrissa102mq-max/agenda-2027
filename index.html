@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="es" data-theme="marfil">
-<!-- Configuración PWA -->
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#8B7355">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Agenda 2027">
-<link rel="apple-touch-icon" href="./icon-192.png">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Agenda 2027 · Life OS Edition</title>
+  <!-- Configuración PWA -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#8B7355">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Agenda 2027">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
     /* ============================================================
        SISTEMA DE DISEÑO EDITORIAL MINIMALISTA & 4 TEMAS EN VIVO
@@ -559,17 +559,53 @@
     @media (max-width: 1060px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+        /* Fluidez táctil global */
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, .nav-btn, .tab-pill, .mobile-nav-btn, .mood-btn, .water-drop, .habit-dot, .cal-day {
+      touch-action: manipulation;
+    }
+    .sub-tabs, .month-tabs, .table-wrap, .mobile-nav {
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Responsivo móvil optimizado */
     @media (max-width: 840px) {
       .sidebar { display: none; }
       .main-area { margin-left: 0; }
-      .mobile-nav { display: flex; }
-      .content { padding: 16px 14px 96px; }
-      .topbar { padding: 10px 14px; }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .onboarding-card { padding: 22px 18px; }
-      .theme-grid, .focus-grid { grid-template-columns: 1fr; }
+      .content { padding: 14px 12px 96px; }
+      .topbar { padding: 10px 12px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr !important; }
+
+      /* Convierte todos los formularios en línea de varias columnas a 1 columna limpia */
+      .card > div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* Barra inferior con scroll horizontal suave para mostrar TODOS los módulos */
+      .mobile-nav {
+        display: flex !important;
+        justify-content: flex-start !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) !important;
+        scrollbar-width: none;
+      }
+      .mobile-nav::-webkit-scrollbar { display: none; }
+      .mobile-nav-btn {
+        flex: 0 0 auto !important;
+        min-width: 62px !important;
+        padding: 6px 8px !important;
+        font-size: 10px !important;
+      }
+
+      .onboarding-card { padding: 20px 16px; }
+      .theme-grid, .focus-grid, .profile-cards { grid-template-columns: 1fr; }
+      .hero-card { padding: 18px; }
       .hero-art { display: none; }
-      .toast { bottom: 76px; right: 14px; }
+      .toast { bottom: 78px; right: 12px; left: 12px; text-align: center; }
     }
   </style>
 </head>
@@ -1347,15 +1383,21 @@
   </div>
 </div>
 
-<!-- Navegación inferior móvil -->
+<!-- Navegación inferior móvil (deslizable con todos los módulos) -->
 <nav class="mobile-nav">
   <button class="mobile-nav-btn active" data-mview="dashboard" onclick="switchView('dashboard')"><span class="m-ico">🏡</span>Inicio</button>
   <button class="mobile-nav-btn" data-mview="planner" onclick="switchView('planner')"><span class="m-ico">🗒️</span>Hoy</button>
+  <button class="mobile-nav-btn" data-mview="calendar" onclick="switchView('calendar')"><span class="m-ico">📅</span>Calend.</button>
+  <button class="mobile-nav-btn" data-mview="goals" onclick="switchView('goals')"><span class="m-ico">🎯</span>Metas</button>
+  <button class="mobile-nav-btn" data-mview="habits" onclick="switchView('habits')"><span class="m-ico">🌿</span>Hábitos</button>
+  <button class="mobile-nav-btn" data-mview="finance" onclick="switchView('finance')"><span class="m-ico">💰</span>Gastos</button>
   <button class="mobile-nav-btn" data-mview="gym" onclick="switchView('gym')"><span class="m-ico">💪</span>Gym</button>
   <button class="mobile-nav-btn" data-mview="academic" onclick="switchView('academic')"><span class="m-ico">📚</span>Estudio</button>
   <button class="mobile-nav-btn" data-mview="journal" onclick="switchView('journal')"><span class="m-ico">🖼️</span>Journal</button>
-  <button class="mobile-nav-btn" data-mview="backup" onclick="switchView('backup')"><span class="m-ico">💾</span>Más</button>
+  <button class="mobile-nav-btn" data-mview="reflections" onclick="switchView('reflections')"><span class="m-ico">📖</span>Reflex.</button>
+  <button class="mobile-nav-btn" data-mview="backup" onclick="switchView('backup')"><span class="m-ico">💾</span>Respaldo</button>
 </nav>
+
 
 <!-- Modal Calendario -->
 <div class="modal-backdrop" id="calModal" onclick="if(event.target===this) closeCalModal()">
